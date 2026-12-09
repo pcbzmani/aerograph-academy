@@ -37,6 +37,13 @@ export function PlatformSandbox({
   onHighlightNodesOnGraph,
 }: PlatformSandboxProps) {
   const [activeTab, setActiveTab] = useState<PlatformId | "compare">("spanner");
+  const [selectedPresetByPlatform, setSelectedPresetByPlatform] = useState<
+    Record<PlatformId, string>
+  >({
+    spanner: "spanner-gql-cascade",
+    databricks: "databricks-genie-nl",
+    fabric: "fabric-iq-kql",
+  });
   const [showSchemaDrawer, setShowSchemaDrawer] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [lastRunStamp, setLastRunStamp] = useState<string>("Ready (Live Reactive)");
@@ -46,10 +53,29 @@ export function PlatformSandbox({
     [dataset, simulation]
   );
 
-  const activePreset = useMemo(
+  const platformPresets = useMemo(() => {
+    if (activeTab === "compare") return [];
+    return presets.filter((p) => p.platform === activeTab);
+  }, [presets, activeTab]);
+
+  const activePreset = useMemo(() => {
+    if (activeTab === "compare") return presets[0];
+    const desiredId = selectedPresetByPlatform[activeTab];
+    return (
+      presets.find((p) => p.id === desiredId) ??
+      presets.find((p) => p.platform === activeTab) ??
+      presets[0]
+    );
+  }, [presets, activeTab, selectedPresetByPlatform]);
+
+  const comparePresets = useMemo(
     () =>
-      presets.find((p) => p.platform === activeTab) ?? presets[0],
-    [presets, activeTab]
+      (["spanner", "databricks", "fabric"] as const).map(
+        (plat) =>
+          presets.find((p) => p.id === selectedPresetByPlatform[plat]) ??
+          presets.find((p) => p.platform === plat)!
+      ),
+    [presets, selectedPresetByPlatform]
   );
 
   const handleCopy = (key: string, text: string) => {
@@ -140,7 +166,7 @@ export function PlatformSandbox({
       {/* 3-Way Side-by-Side Comparison View */}
       {activeTab === "compare" ? (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-          {presets.map((preset) => {
+          {comparePresets.map((preset) => {
             const meta = getPlatformMeta(preset.platform);
             return (
               <div
@@ -195,7 +221,37 @@ export function PlatformSandbox({
         </div>
       ) : (
         /* Single Platform Interactive Execution View */
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div className="space-y-4">
+          {/* Example Query Selector Strip (3 Real-World Queries per Platform) */}
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-cockpit-900/90 p-2.5">
+            <span className="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Choose Example Query ({platformPresets.length}):
+            </span>
+            {platformPresets.map((preset) => {
+              const isSelected = preset.id === activePreset.id;
+              return (
+                <button
+                  key={preset.id}
+                  onClick={() => {
+                    setSelectedPresetByPlatform((prev) => ({
+                      ...prev,
+                      [preset.platform]: preset.id,
+                    }));
+                    handleRunSimulationQuery(preset.platform);
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                    isSelected
+                      ? "bg-sky-500/20 text-sky-200 border border-sky-400/60 shadow-sm"
+                      : "border border-slate-700/80 bg-slate-950/70 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+                  }`}
+                >
+                  {preset.title}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Query Code Editor / Prompt Pane */}
           <div className="space-y-4 xl:col-span-5">
             <div className="rounded-2xl border border-slate-800 bg-slate-900/85 p-4">
@@ -350,6 +406,7 @@ export function PlatformSandbox({
                 {activePreset.explanation}
               </div>
             </div>
+          </div>
           </div>
         </div>
       )}

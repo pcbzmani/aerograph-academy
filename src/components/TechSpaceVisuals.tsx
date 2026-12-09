@@ -19,6 +19,9 @@ import {
   Eye,
   BookMarked,
   Columns3,
+  Lightbulb,
+  Trophy,
+  RotateCcw,
 } from "lucide-react";
 import type {
   AirlineHubDataset,
@@ -34,12 +37,101 @@ interface TechSpaceVisualsProps {
 
 type ViewSelection = PlatformId | "overview";
 
+const EVERYDAY_ANALOGIES = [
+  {
+    id: "airline",
+    title: "Airline Hub (This App)",
+    ontology:
+      "The rulebook: 'An A350 with Pack-2 deferred needs 75m turnaround, can only park at Code-E/F gates, and pilots cannot exceed 13h duty.'",
+    graph:
+      "The live map: 'Right now tail A7-ALA is flying QR004 -> QR832, Capt. Tariq is assigned to QR832, and 14 VIPs are connecting to QR908.'",
+    aha: "Without the Ontology, the Graph doesn't know what is illegal. Without the Graph, the Ontology doesn't know who is connected right now!",
+  },
+  {
+    id: "uber",
+    title: "Uber / Google Maps",
+    ontology:
+      "The traffic rulebook: 'One-way streets, speed limits, EV-only lanes, and what surge pricing means.'",
+    graph:
+      "The live road network: 'Driver #42 is 3 blocks away, Highway 101 is jammed, and taking 2 hops down Main St saves 12 minutes.'",
+    aha: "Spanner Graph acts like the ultra-fast routing engine; Fabric IQ acts like the live traffic-sensor reflex; Databricks Genie lets executives ask 'Why did airport wait times spike last month?'",
+  },
+  {
+    id: "banking",
+    title: "Banking Fraud Ring",
+    ontology:
+      "The compliance policy: 'What defines a shell company, beneficial owner, high-risk corridor, and wire threshold ($10k).'",
+    graph:
+      "The money trail: 'Account A -> wired $9,800 -> Account B -> shares a phone number with Account C -> withdrew in 4 minutes.'",
+    aha: "SQL tables struggle with 4-hop rings. Property Graphs spot the hidden ring in milliseconds while Ontologies enforce legal definitions.",
+  },
+  {
+    id: "hospital",
+    title: "Hospital ER Bed Triage",
+    ontology:
+      "Medical rules: 'ICU beds require ventilators, cardiac nurses need ICU certification, and max nurse-to-patient ratio is 1:2.'",
+    graph:
+      "Live floor state: 'Ambulance #7 arrives in 4 mins -> ER Bay 2 is full -> Nurse Maya is at max ratio -> Step-Down Bed 4B is clean and open.'",
+    aha: "Just like Airport Gate C14 -> C18 recovery, a live Digital Twin Ontology matches incoming demand to valid physical capacity automatically.",
+  },
+];
+
+interface QuizItem {
+  id: string;
+  scenario: string;
+  answer: PlatformId;
+  why: string;
+}
+
+const ARCHITECT_QUIZ: QuizItem[] = [
+  {
+    id: "q1",
+    scenario:
+      "Your airline dispatch app handles 8,000 live crew/tail updates per second worldwide and must traverse 3 turnaround hops in under 15ms with strict ACID locking so two dispatchers never double-book the same standby pilot.",
+    answer: "spanner",
+    why: "Google Cloud Spanner Graph wins! It layers ISO GQL directly over globally distributed ACID relational tables for millisecond OLTP traversals.",
+  },
+  {
+    id: "q2",
+    scenario:
+      "Your VP of Hub Operations wants to type plain-English questions like 'What was our IATA-93 reactionary delay cost vs. weather delay across 3 years of history?' and guarantee the AI uses the Finance-approved formula every time.",
+    answer: "databricks",
+    why: "Databricks Genie Ontology (Unity Catalog Pages) wins! Certified Metric Views, business synonyms, and table lineage prevent LLM hallucinations on lakehouse analytics.",
+  },
+  {
+    id: "q3",
+    scenario:
+      "You want live gate-sensor telemetry and ACARS arrival streams to automatically evaluate widebody overlap rules every 5 seconds and fire a Microsoft Teams approval card to move QR908 from Gate C14 to Gate C18.",
+    answer: "fabric",
+    why: "Microsoft Fabric IQ wins! It binds static OneLake Delta tables to Eventhouse KQL graph-match streams and triggers automated actions via Fabric Activator.",
+  },
+  {
+    id: "q4",
+    scenario:
+      "You need to run a single transactional query that searches Airbus MEL maintenance manual vectors (COSINE_DISTANCE) while traversing live tail rotation edges on the exact same operational database.",
+    answer: "spanner",
+    why: "Google Cloud Spanner Graph wins! Native hybrid GraphRAG combines vector search and ISO GQL property graph traversal inside one consistent query.",
+  },
+];
+
 export function TechSpaceVisuals({
   dataset,
   simulation,
 }: TechSpaceVisualsProps) {
   const [selectedSpace, setSelectedSpace] = useState<ViewSelection>("spanner");
   const [selectedAnnotation, setSelectedAnnotation] = useState<string>("ontology");
+  const [activeAnalogyId, setActiveAnalogyId] = useState<string>("airline");
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, PlatformId>>({});
+
+  const activeAnalogy =
+    EVERYDAY_ANALOGIES.find((a) => a.id === activeAnalogyId) ??
+    EVERYDAY_ANALOGIES[0];
+
+  const quizScore = ARCHITECT_QUIZ.reduce(
+    (acc, q) => acc + (quizAnswers[q.id] === q.answer ? 1 : 0),
+    0
+  );
+  const quizAnsweredCount = Object.keys(quizAnswers).length;
 
   const qr004 = simulation.flights["FL-QR004"];
   const qr832 = simulation.flights["FL-QR832"];
@@ -1003,6 +1095,167 @@ export function TechSpaceVisuals({
           </div>
         </div>
       )}
+
+      {/* =====================================================================
+          5. REAL-WORLD ANALOGIES (AIRLINE / UBER / BANKING / HOSPITAL)
+      ===================================================================== */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+              <Lightbulb className="h-4 w-4" />
+              Real-World Examples Beyond Aviation
+            </div>
+            <h3 className="mt-1 text-base font-bold text-white">
+              Still Fuzzy on Ontology vs. Graph? Pick an Everyday Example:
+            </h3>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {EVERYDAY_ANALOGIES.map((a) => (
+              <button
+                key={a.id}
+                onClick={() => setActiveAnalogyId(a.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  activeAnalogy.id === a.id
+                    ? "bg-amber-400 text-slate-950 shadow-sm"
+                    : "border border-slate-700 bg-slate-950/80 text-slate-300 hover:border-slate-500 hover:text-white"
+                }`}
+              >
+                {a.title}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="rounded-xl border border-indigo-500/35 bg-indigo-950/25 p-3.5 text-xs">
+            <div className="font-bold uppercase tracking-wider text-indigo-300 text-[10px]">
+              1. The Ontology (Rulebook)
+            </div>
+            <p className="mt-1.5 text-slate-200 leading-relaxed">
+              {activeAnalogy.ontology}
+            </p>
+          </div>
+          <div className="rounded-xl border border-sky-500/35 bg-sky-950/25 p-3.5 text-xs">
+            <div className="font-bold uppercase tracking-wider text-sky-300 text-[10px]">
+              2. The Graph (Live Connected Web)
+            </div>
+            <p className="mt-1.5 text-slate-200 leading-relaxed">
+              {activeAnalogy.graph}
+            </p>
+          </div>
+          <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/20 p-3.5 text-xs">
+            <div className="font-bold uppercase tracking-wider text-emerald-300 text-[10px]">
+              3. The &quot;Aha!&quot; Insight
+            </div>
+            <p className="mt-1.5 text-slate-200 leading-relaxed">
+              {activeAnalogy.aha}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          6. INTERACTIVE "WHICH PLATFORM WOULD YOU PICK?" ARCHITECT CHALLENGE
+      ===================================================================== */}
+      <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900/95 via-cockpit-900 to-slate-900/90 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+              <Trophy className="h-4 w-4" />
+              Interactive Architect&apos;s Challenge
+            </div>
+            <h3 className="mt-1 text-base font-bold text-white">
+              Test Your Instincts: Which Tech Space Wins Each Real-World Scenario?
+            </h3>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="rounded-lg border border-slate-700 bg-cockpit-950 px-3 py-1.5 font-mono text-xs font-bold text-sky-300">
+              Score: {quizScore} / {ARCHITECT_QUIZ.length}
+            </span>
+            {quizAnsweredCount > 0 && (
+              <button
+                onClick={() => setQuizAnswers({})}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {ARCHITECT_QUIZ.map((item, idx) => {
+            const chosen = quizAnswers[item.id];
+            const isCorrect = chosen === item.answer;
+
+            return (
+              <div
+                key={item.id}
+                className="flex flex-col justify-between rounded-xl border border-slate-800 bg-cockpit-950/80 p-4 text-xs"
+              >
+                <div>
+                  <div className="font-mono text-[10px] font-bold uppercase text-slate-400">
+                    Challenge #{idx + 1}
+                  </div>
+                  <p className="mt-1.5 text-sm text-slate-100 leading-relaxed">
+                    {item.scenario}
+                  </p>
+                </div>
+
+                <div className="mt-3.5 space-y-2.5">
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        { id: "spanner", label: "Spanner Graph" },
+                        { id: "databricks", label: "Databricks Genie" },
+                        { id: "fabric", label: "Fabric IQ" },
+                      ] as const
+                    ).map((opt) => {
+                      const selected = chosen === opt.id;
+                      const correctChoice = chosen && opt.id === item.answer;
+                      return (
+                        <button
+                          key={opt.id}
+                          onClick={() =>
+                            setQuizAnswers((prev) => ({
+                              ...prev,
+                              [item.id]: opt.id,
+                            }))
+                          }
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
+                            correctChoice
+                              ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
+                              : selected && !isCorrect
+                                ? "border-rose-400 bg-rose-500/20 text-rose-200"
+                                : "border-slate-700 bg-slate-900 text-slate-300 hover:border-sky-400 hover:text-white"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {chosen && (
+                    <div
+                      className={`rounded-lg border p-2.5 text-xs leading-relaxed ${
+                        isCorrect
+                          ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-100"
+                          : "border-amber-500/40 bg-amber-950/30 text-amber-100"
+                      }`}
+                    >
+                      <strong>{isCorrect ? "Spot on! " : "Close — "}</strong>
+                      {item.why}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

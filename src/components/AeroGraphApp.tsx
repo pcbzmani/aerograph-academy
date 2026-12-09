@@ -34,6 +34,55 @@ interface AeroGraphAppProps {
 
 type MainTab = "explorer" | "techspaces" | "sandbox" | "changelog";
 
+interface CrisisPlaybook {
+  id: string;
+  label: string;
+  tagline: string;
+  delay: number;
+  mel: boolean;
+  hold: number;
+  badgeColor: string;
+}
+
+const CRISIS_PLAYBOOKS: CrisisPlaybook[] = [
+  {
+    id: "storm",
+    label: "1. Gulf Storm (+145m)",
+    tagline: "Convective weather + MEL Pack-2: 2 FDP breaches, Gate C14 conflict, 42 misconnects",
+    delay: 145,
+    mel: true,
+    hold: 0,
+    badgeColor: "border-rose-500/45 bg-rose-500/15 text-rose-200",
+  },
+  {
+    id: "hold-save",
+    label: "2. Tactical Hold Recovery",
+    tagline: "Hold QR1014 by +20m: rescues 28 DXB passengers and saves $16,800 instantly",
+    delay: 145,
+    mel: true,
+    hold: 20,
+    badgeColor: "border-amber-500/45 bg-amber-500/15 text-amber-200",
+  },
+  {
+    id: "typhoon",
+    label: "3. Extreme Typhoon (+210m)",
+    tagline: "Severe holding cascade: tips 3rd crew member (FO Elena) into FDP violation!",
+    delay: 210,
+    mel: true,
+    hold: 0,
+    badgeColor: "border-purple-500/45 bg-purple-500/15 text-purple-200",
+  },
+  {
+    id: "buffer-ok",
+    label: "4. Buffer Absorbed (+55m)",
+    tagline: "Minor ATC delay with MEL clear: turnaround buffers absorb shock (0 breaches, 0 misconnects)",
+    delay: 55,
+    mel: false,
+    hold: 0,
+    badgeColor: "border-emerald-500/45 bg-emerald-500/15 text-emerald-200",
+  },
+];
+
 export function AeroGraphApp({
   dataset,
   knowledgeGraph,
@@ -153,15 +202,43 @@ export function AeroGraphApp({
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 font-mono font-semibold text-rose-200">
                   <CloudLightning className="h-3.5 w-3.5" />
-                  {dataset.metadata.hub_iata} DISRUPTION ACTIVE
+                  {dataset.metadata.hub_iata} DISRUPTION SIMULATOR
                 </span>
                 <span className="text-slate-300 font-medium">
                   Tail{" "}
                   <code className="font-mono text-sky-300">
                     {dataset.metadata.root_cause_tail}
                   </code>{" "}
-                  (A350-900) · {dataset.metadata.weather_advisory}
+                  (A350-900) · Try a 1-click playbook or drag sliders below:
                 </span>
+              </div>
+
+              {/* 1-Click Scenario Playbooks */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {CRISIS_PLAYBOOKS.map((pb) => {
+                  const isActive =
+                    rootDelayMins === pb.delay &&
+                    includeMelPenalty === pb.mel &&
+                    holdQr1014Mins === pb.hold;
+                  return (
+                    <button
+                      key={pb.id}
+                      title={pb.tagline}
+                      onClick={() => {
+                        setRootDelayMins(pb.delay);
+                        setIncludeMelPenalty(pb.mel);
+                        setHoldQr1014Mins(pb.hold);
+                      }}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                        isActive
+                          ? `${pb.badgeColor} ring-1 ring-white/40 shadow-sm`
+                          : "border-slate-700 bg-slate-950/75 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+                      }`}
+                    >
+                      {pb.label}
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

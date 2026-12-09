@@ -157,6 +157,58 @@
       "airline_example": "Answers 'Which DOH flights should we hold to save high-tier misconnects from QR004?' by traversing PNR cost, MCT slack, and crew FDP legality in one turn.",
       "last_updated": "2026-12-06",
       "source_url": "https://docs.databricks.com/en/unity-catalog/index.html"
+    },
+    {
+      "id": "concept-graphrag-hybrid",
+      "title": "GraphRAG & Hybrid Vector + Graph Search",
+      "category": "AI & Retrieval",
+      "summary": "Combines semantic vector search over unstructured manuals/logs with structured multi-hop graph traversals so AI answers are both context-rich and factually exact.",
+      "platforms": {
+        "spanner": {
+          "implementation": "Spanner Graph + Native Vector Search (COSINE_DISTANCE inside GQL)",
+          "maturity": "GA",
+          "details": "Runs vector similarity over maintenance bulletins and GQL multi-hop flight traversals inside a single strongly consistent query."
+        },
+        "databricks": {
+          "implementation": "Mosaic AI Vector Search + Unity Catalog Genie Ontology",
+          "maturity": "GA",
+          "details": "Pairs Delta-synced Vector Search indexes of MEL/SOP PDFs with Genie certified SQL metrics for enterprise AI copilots."
+        },
+        "fabric": {
+          "implementation": "Fabric Data Agents + OneLake Semantic Search + KQL Graph",
+          "maturity": "Active Rollout",
+          "details": "Combines unstructured document retrieval with Fabric IQ Ontology entity bindings and real-time Eventhouse telemetry."
+        }
+      },
+      "airline_example": "Searches Airbus A350 MEL-21-51-02 maintenance manuals by vector similarity while traversing live QR004 -> QR832 turnaround constraints to compute exact cooling delays.",
+      "last_updated": "2026-12-08",
+      "source_url": "https://cloud.google.com/spanner/docs/graph/overview"
+    },
+    {
+      "id": "concept-event-reflexes",
+      "title": "Event-Driven Digital Twin Reflexes & Autonomous Mitigation",
+      "category": "Real-Time Operations",
+      "summary": "Turns passive dashboards into active operational loops that detect graph constraint violations in seconds and dispatch recovery actions automatically.",
+      "platforms": {
+        "spanner": {
+          "implementation": "Spanner Change Streams -> Pub/Sub -> Cloud Run Recovery Workers",
+          "maturity": "GA",
+          "details": "Streams transactional row/edge mutations with guaranteed ordering so downstream operational microservices react immediately."
+        },
+        "databricks": {
+          "implementation": "Lakeflow Streaming Alerts + SQL Alerts + Mosaic AI Tool Calling",
+          "maturity": "GA",
+          "details": "Evaluates continuous Delta streaming metrics and triggers Slack/Teams alerts or automated recovery webhooks."
+        },
+        "fabric": {
+          "implementation": "Eventhouse KQL Graph Rules + Fabric Activator (Data Reflex)",
+          "maturity": "GA",
+          "details": "Native no-code/low-code reflex engine directly watching Eventhouse streams to fire Teams cards, Power Automate flows, or Data Agents."
+        }
+      },
+      "airline_example": "Within 5 seconds of ACARS updating QR004 ETA to 01:10Z, automatically proposes moving QR908 from Gate C14 to Gate C18 and pings Standby Captain Priya Nair.",
+      "last_updated": "2026-12-08",
+      "source_url": "https://learn.microsoft.com/en-us/fabric/data-activator/data-activator-introduction"
     }
   ],
   "changelog": [
