@@ -1,0 +1,219 @@
+{
+  "version": "1.2.0",
+  "last_ingested_at": "2026-12-08T06:00:00Z",
+  "concepts": [
+    {
+      "id": "concept-property-graphs",
+      "title": "Labeled Property Graphs (LPG)",
+      "category": "Foundational Graph Model",
+      "summary": "Data model representing entities as labeled nodes and relationships as directed, typed edges with key-value properties on both nodes and edges.",
+      "platforms": {
+        "spanner": {
+          "implementation": "Spanner Graph (CREATE PROPERTY GRAPH over Spanner Tables)",
+          "maturity": "GA",
+          "details": "Zero-ETL property graph views layered directly atop globally consistent relational tables with interleaved parent-child locality and ACID transactions."
+        },
+        "databricks": {
+          "implementation": "Unity Catalog Entity-Relationship Graph + GraphFrames / Delta",
+          "maturity": "GA / Preview Ontology",
+          "details": "Logical entity-relationship metadata inside Unity Catalog Pages & Genie Ontology; heavy graph analytics execute via Spark GraphFrames on Delta Lake."
+        },
+        "fabric": {
+          "implementation": "Fabric Graph (Preview/GA) + KQL make-graph Operator",
+          "maturity": "GA (KQL Graph) / Active Rollout (Fabric Graph)",
+          "details": "Native property graph abstraction inside Fabric IQ backed by OneLake Delta tables and in-memory KQL graph semantics in Eventhouse."
+        }
+      },
+      "airline_example": "Models Aircraft (A7-ALA) -[OPERATES]-> FlightLeg (QR004) -[TURNAROUND_TO {buffer: 15m}]-> FlightLeg (QR832) with MEL penalties stored directly as properties.",
+      "last_updated": "2026-12-01",
+      "source_url": "https://cloud.google.com/spanner/docs/graph/overview"
+    },
+    {
+      "id": "concept-rdf-owl",
+      "title": "Formal Ontologies (RDF / OWL / Semantic Constraints)",
+      "category": "Ontology & Reasoning",
+      "summary": "Standardized vocabulary defining classes, hierarchies, axioms, and domain constraints so humans and AI agents share unambiguous business meaning.",
+      "platforms": {
+        "spanner": {
+          "implementation": "Schema-Enforced Graph Labels + Foreign Key Referential Integrity",
+          "maturity": "GA",
+          "details": "Uses strict SQL/GQL schema typing and referential constraints rather than native OWL reasoners; ideal for high-throughput operational enforcement."
+        },
+        "databricks": {
+          "implementation": "Genie Ontology & Unity Catalog Semantic Metadata",
+          "maturity": "Active Rollout",
+          "details": "Encodes business synonyms, certified SQL metric definitions, and entity relationships in governed YAML/UI definitions consumed directly by Genie AI."
+        },
+        "fabric": {
+          "implementation": "Fabric IQ Ontology Item (Digital Twin & Business Concepts)",
+          "maturity": "Active Rollout",
+          "details": "First-class Ontology item unifying entity definitions, hierarchies, operational rules, and bindings across OneLake Delta tables and Power BI semantic models."
+        }
+      },
+      "airline_example": "Defines the regulatory axiom that an A350-900 with deferred MEL-21-51-02 inherits +15 mins minimum turnaround and only binds to ICAO Code E/F widebody gates.",
+      "last_updated": "2026-11-28",
+      "source_url": "https://learn.microsoft.com/en-us/fabric/iq/overview"
+    },
+    {
+      "id": "concept-multihop-traversal",
+      "title": "Multi-Hop Path Traversal & Cascade Propagation",
+      "category": "Query & Traversal Engine",
+      "summary": "Following variable-length paths (1..N hops) across connected nodes to detect downstream ripple effects without brittle self-join explosions.",
+      "platforms": {
+        "spanner": {
+          "implementation": "ISO GQL Quantified Path Patterns (->{1,3}) & NEXT Clauses",
+          "maturity": "GA",
+          "details": "First-class ISO/IEC 39075 GQL engine supporting linear query composition (MATCH ... NEXT), shortest-path search, and low-latency OLTP traversals."
+        },
+        "databricks": {
+          "implementation": "Recursive CTEs in Databricks SQL / Genie-Generated Joins",
+          "maturity": "GA",
+          "details": "Genie translates multi-hop questions into SQL joins or recursive CTEs over Unity Catalog tables; best suited for analytical aggregations over massive history."
+        },
+        "fabric": {
+          "implementation": "KQL graph-match & Fabric Graph Path Queries",
+          "maturity": "GA",
+          "details": "Transient and persistent graphs in Eventhouse execute sub-second variable-length graph-match traversals directly on streaming telemetry."
+        }
+      },
+      "airline_example": "Traces a 145-minute delay on QR004 across 2 turnaround hops (QR004 -> QR832 -> QR833) while simultaneously fanning out to crew FDP limits and connecting PNRs.",
+      "last_updated": "2026-12-04",
+      "source_url": "https://cloud.google.com/spanner/docs/reference/standard-sql/graph-query-statements"
+    },
+    {
+      "id": "concept-semantic-layers",
+      "title": "Governed Semantic Layers & Certified Metrics",
+      "category": "AI & BI Governance",
+      "summary": "Centralized definitions for KPIs, calculations, and synonyms ensuring LLMs and dashboards compute identical answers every time.",
+      "platforms": {
+        "spanner": {
+          "implementation": "SQL Views, Property Graph Views & Looker / Spanner Semantic Integrations",
+          "maturity": "GA",
+          "details": "Combines GQL views with Google Cloud's semantic/BI stack (Looker LookML & BigQuery federated queries) for governed metrics."
+        },
+        "databricks": {
+          "implementation": "Unity Catalog Metric Views & Genie Certified SQL Expressions",
+          "maturity": "GA",
+          "details": "Deeply integrated into Unity Catalog Pages and Genie Spaces: certified expressions (e.g., FDP Legality Buffer) prevent AI hallucinations in NL-to-SQL."
+        },
+        "fabric": {
+          "implementation": "Fabric IQ Ontology + Power BI Direct Lake Semantic Models",
+          "maturity": "GA",
+          "details": "Shares a single OneLake semantic backbone between Fabric Data Agents, KQL dashboards, and Power BI Direct Lake without copying data."
+        }
+      },
+      "airline_example": "Standardizes 'Effective MCT Margin' and 'Controllable vs. Reactionary Delay (IATA-93)' so OCC dispatchers and AI copilots never double-count cascade minutes.",
+      "last_updated": "2026-12-03",
+      "source_url": "https://docs.databricks.com/en/genie/index.html"
+    },
+    {
+      "id": "concept-entity-resolution",
+      "title": "Real-Time Entity Resolution & Streaming Bindings",
+      "category": "Data Integration & Ops",
+      "summary": "Reconciling live telemetry (ACARS, radar, PNR feeds, gate sensors) into unified canonical entity IDs with millisecond-to-second freshness.",
+      "platforms": {
+        "spanner": {
+          "implementation": "Spanner Change Streams + ACID Upserts + Vector/Graph Hybrid Search",
+          "maturity": "GA",
+          "details": "Strong external consistency ensures flight ETA updates and crew swaps are immediately visible to all concurrent GQL queries worldwide."
+        },
+        "databricks": {
+          "implementation": "Lakeflow Spark Declarative Pipelines + Unity Catalog Lineage",
+          "maturity": "GA",
+          "details": "Streaming tables ingest ACARS, AIMS crew rosters, and Amadeus PNR events into Delta Lake with end-to-end column-level lineage."
+        },
+        "fabric": {
+          "implementation": "Eventstream -> Eventhouse (KQL) + Fabric Activator (Data Reflex)",
+          "maturity": "GA",
+          "details": "Binds static OneLake entity tables directly to streaming KQL time-series telemetry and triggers automated actions via Activator."
+        }
+      },
+      "airline_example": "Resolves live ACARS OOOI arrival timestamps for tail A7-ALA against Gate C14 docking sensors to fire a widebody overlap alert 90 minutes before landing.",
+      "last_updated": "2026-12-05",
+      "source_url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/overview"
+    },
+    {
+      "id": "concept-agentic-grounding",
+      "title": "Ontology-Grounded AI Agents & Natural Language Querying",
+      "category": "Agentic AI",
+      "summary": "Grounding autonomous agents and conversational interfaces in formal graph schemas and business rules to produce auditable operational decisions.",
+      "platforms": {
+        "spanner": {
+          "implementation": "Spanner Graph + Vertex AI / LangChain GQL Tooling & Vector Search",
+          "maturity": "GA",
+          "details": "Combines full-text/vector search with structured GQL graph traversal (GraphRAG) in a single SQL/GQL query."
+        },
+        "databricks": {
+          "implementation": "Databricks Genie Conversation API & Mosaic AI Agent Framework",
+          "maturity": "GA",
+          "details": "Uses Unity Catalog Pages, curated instructions, and benchmark questions to generate verified SQL and trigger Mosaic AI operational tools."
+        },
+        "fabric": {
+          "implementation": "Fabric Data Agents Grounded in Fabric IQ Ontology",
+          "maturity": "Active Rollout",
+          "details": "Data Agents traverse ontology relationships and execute KQL/SQL/DAX queries across OneLake and Eventhouse with enterprise RBAC."
+        }
+      },
+      "airline_example": "Answers 'Which DOH flights should we hold to save high-tier misconnects from QR004?' by traversing PNR cost, MCT slack, and crew FDP legality in one turn.",
+      "last_updated": "2026-12-06",
+      "source_url": "https://docs.databricks.com/en/unity-catalog/index.html"
+    }
+  ],
+  "changelog": [
+    {
+      "id": "chg-2026-12-06-spanner-gql-next",
+      "date": "2026-12-06",
+      "platform": "spanner",
+      "title": "Spanner Graph: Enhanced ISO GQL Linear Composition (NEXT) & Hybrid GraphRAG",
+      "summary": "Expanded ISO GQL support for chained MATCH...NEXT pipelines with inline LET expressions and hybrid vector-distance filtering directly inside property graph queries.",
+      "concept_id": "concept-multihop-traversal",
+      "airline_example": "Enables chaining tail rotation lookup (A7-ALA -> QR004 -> QR832) directly into crew FDP violation scoring and MEL historical similarity lookup in one transactional query.",
+      "source_url": "https://cloud.google.com/spanner/docs/release-notes",
+      "ingested_by": "seed_baseline"
+    },
+    {
+      "id": "chg-2026-12-05-databricks-genie-uc-pages",
+      "date": "2026-12-05",
+      "platform": "databricks",
+      "title": "Databricks Genie Ontology: Certified Metric Views & Unity Catalog Pages Sync",
+      "summary": "Genie Spaces automatically inherit governed Metric Views, entity join graphs, and business synonyms defined in Unity Catalog Pages for deterministic NL-to-SQL accuracy.",
+      "concept_id": "concept-semantic-layers",
+      "airline_example": "Guarantees that asking Genie for 'FDP legality buffer on A350 departures' always subtracts MEL-adjusted cascade delay from EASA Part-ORO duty caps.",
+      "source_url": "https://docs.databricks.com/en/release-notes/product/index.html",
+      "ingested_by": "seed_baseline"
+    },
+    {
+      "id": "chg-2026-12-04-fabric-iq-ontology-kql",
+      "date": "2026-12-04",
+      "platform": "fabric",
+      "title": "Microsoft Fabric IQ: OneLake Ontology Bindings with Eventhouse KQL Graph Triggers",
+      "summary": "Fabric IQ Ontology items now bind OneLake Delta entity tables directly to real-time Eventhouse KQL graph-match rules and Fabric Activator alerts.",
+      "concept_id": "concept-entity-resolution",
+      "airline_example": "Streams live ACARS arrival revisions for QR004 into the AirportGate ontology entity to trigger an automatic Gate C14 -> C18 reassignment proposal for QR908.",
+      "source_url": "https://blog.fabric.microsoft.com/",
+      "ingested_by": "seed_baseline"
+    },
+    {
+      "id": "chg-2026-12-02-spanner-interleaved-edges",
+      "date": "2026-12-02",
+      "platform": "spanner",
+      "title": "Spanner Graph: Composite Edge Key Pruning for Multi-Hop Fanout",
+      "summary": "Query optimizer improvements leverage composite primary keys on edge tables to eliminate cross-split scans during bounded variable-length path traversals.",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Keeps 3-hop turnaround and PNR transfer queries under 15ms p99 even during a 200-flight hub snowstorm or convective weather wave.",
+      "source_url": "https://cloud.google.com/spanner/docs/graph/overview",
+      "ingested_by": "seed_baseline"
+    },
+    {
+      "id": "chg-2026-11-30-databricks-lineage-agents",
+      "date": "2026-11-30",
+      "platform": "databricks",
+      "title": "Unity Catalog Ontology Lineage & Genie Conversation API Benchmarks",
+      "summary": "Added automated accuracy benchmarks and end-to-end table-to-metric lineage auditing for Genie Ontology spaces powering enterprise operational agents.",
+      "concept_id": "concept-agentic-grounding",
+      "airline_example": "Audits how Amadeus PNR streams and AIMS crew rosters feed the OCC Hold-vs-Rebook optimization metric with zero unverified joins.",
+      "source_url": "https://docs.databricks.com/en/genie/index.html",
+      "ingested_by": "seed_baseline"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.4.0",
+  "platform": "Microsoft Fabric IQ (Ontology & Graph)",
+  "workspace": "AeroGraph-OCC-Realtime-Prod",
+  "ontologyName": "AirlineHubTurnaroundIQ",
+  "description": "Unified digital-twin ontology binding OneLake Delta tables with real-time KQL Eventhouse streams and Fabric Graph traversals for proactive hub disruption mitigation.",
+  "oneLakeBindings": {
+    "lakehouse": "lh_aviation_hub_gold",
+    "shortcutFormat": "DeltaParquet",
+    "directLakeEnabled": true,
+    "entityBindings": [
+      {
+        "entityType": "Aircraft",
+        "keyProperty": "tail_number",
+        "deltaTablePath": "Tables/gold_aircraft",
+        "properties": ["tail_number", "fleet_type", "mel_status", "mel_turnaround_penalty_mins", "maintenance_due_hrs"]
+      },
+      {
+        "entityType": "FlightLeg",
+        "keyProperty": "flight_id",
+        "deltaTablePath": "Tables/gold_flight_legs",
+        "timeSeriesBinding": "Eventhouse.FlightTelemetryStream",
+        "properties": ["flight_id", "flight_number", "origin", "dest", "std", "etd", "delay_mins", "status"]
+      },
+      {
+        "entityType": "CrewMember",
+        "keyProperty": "crew_id",
+        "deltaTablePath": "Tables/gold_crew_roster",
+        "properties": ["crew_id", "name", "role", "fdp_remaining_mins", "base", "duty_status"]
+      },
+      {
+        "entityType": "AirportGate",
+        "keyProperty": "gate_id",
+        "deltaTablePath": "Tables/gold_airport_gates",
+        "timeSeriesBinding": "Eventhouse.GateSensorEvents",
+        "properties": ["gate_id", "terminal", "widebody_capable", "current_status"]
+      },
+      {
+        "entityType": "PassengerConnection",
+        "keyProperty": "pnr",
+        "deltaTablePath": "Tables/gold_pax_connections",
+        "properties": ["pnr", "pax_count", "inbound_flight", "outbound_flight", "mct_mins", "misconnect_risk", "rebooking_cost_usd"]
+      }
+    ]
+  },
+  "relationshipTypes": [
+    {
+      "name": "OPERATES",
+      "sourceEntity": "Aircraft",
+      "targetEntity": "FlightLeg",
+      "bindingTable": "Tables/gold_flight_legs",
+      "sourceKey": "tail_number",
+      "targetKey": "flight_id"
+    },
+    {
+      "name": "TURNAROUND_TO",
+      "sourceEntity": "FlightLeg",
+      "targetEntity": "FlightLeg",
+      "bindingTable": "Tables/gold_turnaround_edges",
+      "sourceKey": "inbound_flight_id",
+      "targetKey": "outbound_flight_id"
+    },
+    {
+      "name": "ASSIGNED_TO",
+      "sourceEntity": "CrewMember",
+      "targetEntity": "FlightLeg",
+      "bindingTable": "Tables/gold_crew_assignments",
+      "sourceKey": "crew_id",
+      "targetKey": "flight_id"
+    },
+    {
+      "name": "DOCKS_AT",
+      "sourceEntity": "FlightLeg",
+      "targetEntity": "AirportGate",
+      "bindingTable": "Tables/gold_gate_allocations",
+      "sourceKey": "flight_id",
+      "targetKey": "gate_id"
+    },
+    {
+      "name": "TRANSFERS_BETWEEN",
+      "sourceEntity": "PassengerConnection",
+      "targetEntity": "FlightLeg",
+      "bindingTable": "Tables/gold_pax_connections",
+      "sourceKey": "pnr",
+      "targetKey": "outbound_flight"
+    }
+  ],
+  "eventhouseKqlRules": [
+    {
+      "ruleId": "KQL-RULE-01",
+      "name": "Real-Time Turnaround Cascade & Crew FDP Breach Detector",
+      "triggerEngine": "Fabric Activator (Data Reflex)",
+      "streamSource": "Eventhouse.FlightTelemetryStream",
+      "kqlQuery": "FlightTelemetryStream\n| where delay_mins >= 45\n| make-graph inbound_flight --> outbound_flight with TurnaroundEdges\n| graph-match (inb)-[ta*1..2]->(outb)\n  where inb.flight_id == 'FL-QR004'\n  project root=inb.flight_number, affected=outb.flight_number, cascade_delay=max_of(0, inb.delay_mins - ta.slack_mins)\n| join kind=inner CrewRoster on $left.affected == $right.assigned_flight\n| extend fdp_overrun = cascade_delay - fdp_remaining_mins\n| where fdp_overrun > 0\n| project affected, crew_name=name, role, fdp_remaining_mins, cascade_delay, fdp_overrun",
+      "automatedAction": "Invoke Fabric Data Agent -> Reserve STANDBY_A1_READY Crew & Notify OCC Teams Channel"
+    },
+    {
+      "ruleId": "KQL-RULE-02",
+      "name": "Widebody Gate Overlap & MCT Hold Optimizer",
+      "triggerEngine": "Fabric Activator (Data Reflex)",
+      "streamSource": "Eventhouse.GateSensorEvents",
+      "kqlQuery": "GateAllocations\n| where widebody_capable == true\n| join kind=inner (FlightTelemetryStream | project flight_id, eta, etd, delay_mins) on flight_id\n| summarize overlapping_flights=make_set(flight_id), flight_count=dcount(flight_id) by gate_id, bin(eta, 90m)\n| where flight_count > 1\n| join kind=leftouter (AirportGates | where current_status == 'AVAILABLE_RECOVERY' and widebody_capable == true) on $left.widebody_capable == $right.widebody_capable\n| project conflict_gate=gate_id, overlapping_flights, recommended_recovery_gate=gate_id1",
+      "automatedAction": "Propose Tow/Reassignment of FL-QR908 from GATE-C14 to GATE-C18"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+# =============================================================================
+# Databricks Genie Ontology & Unity Catalog Pages — Aviation Semantic Layer
+# Governs certified SQL metrics, entity joins, and NL-to-SQL instructions
+# =============================================================================
+version: "2.1"
+catalog: "aviation_ops_prod"
+schema: "hub_turnaround_ontology"
+genie_space_name: "DOH Hub Disruption & Turnaround Command"
+unity_catalog_page_id: "uc-page-doh-disruption-v2"
+
+description: >
+  Certified semantic ontology over Delta Lake tables for Hamad International Hub (DOH).
+  Enables Databricks Genie to translate natural-language operational questions into
+  governed, deterministic SQL with exact aviation regulatory rules (FDP, MCT, MEL).
+
+entities:
+  - name: Aircraft
+    uc_table: "aviation_ops_prod.hub_turnaround_ontology.dim_aircraft"
+    primary_key: "tail_number"
+    synonyms: ["tail", "airframe", "ship", "hull", "plane"]
+    attributes:
+      - name: tail_number
+        type: STRING
+        description: "Unique ICAO aircraft registration (e.g., A7-ALA)."
+      - name: fleet_type
+        type: STRING
+        description: "Commercial aircraft family and variant (e.g., Airbus A350-900)."
+      - name: mel_status
+        type: STRING
+        description: "Active Minimum Equipment List deferral affecting dispatch or turnaround."
+      - name: mel_turnaround_penalty_mins
+        type: INT
+        description: "Additional ground servicing minutes required due to active MEL items."
+      - name: maintenance_due_hrs
+        type: DOUBLE
+        description: "Remaining flight hours before mandatory A-Check/line maintenance."
+
+  - name: FlightLeg
+    uc_table: "aviation_ops_prod.hub_turnaround_ontology.fact_flight_legs"
+    primary_key: "flight_id"
+    synonyms: ["flight", "sector", "rotation leg", "departure", "arrival"]
+    attributes:
+      - name: flight_id
+        type: STRING
+      - name: flight_number
+        type: STRING
+      - name: delay_mins
+        type: INT
+        description: "Departure or arrival delay relative to Scheduled Time of Departure/Arrival."
+      - name: delay_code
+        type: STRING
+        description: "Standard IATA AHM 730 delay code (71=Weather, 93=Aircraft Rotation)."
+
+  - name: CrewMember
+    uc_table: "aviation_ops_prod.hub_turnaround_ontology.dim_crew_roster"
+    primary_key: "crew_id"
+    synonyms: ["pilot", "captain", "first officer", "cabin crew", "purser"]
+    attributes:
+      - name: fdp_remaining_mins
+        type: INT
+        description: "Remaining legal departure slip margin before hitting regulatory Flight Duty Period cap."
+
+  - name: AirportGate
+    uc_table: "aviation_ops_prod.hub_turnaround_ontology.dim_airport_gates"
+    primary_key: "gate_id"
+    synonyms: ["stand", "bay", "contact gate", "jetbridge"]
+
+  - name: PassengerConnection
+    uc_table: "aviation_ops_prod.hub_turnaround_ontology.fact_pax_connections"
+    primary_key: "pnr"
+    synonyms: ["connecting passengers", "transfer group", "misconnects", "PNR"]
+
+relationships:
+  - name: aircraft_operates_flight
+    from_entity: Aircraft
+    to_entity: FlightLeg
+    join_sql: "dim_aircraft.tail_number = fact_flight_legs.tail_number"
+    cardinality: "one_to_many"
+
+  - name: flight_turnaround_chain
+    from_entity: FlightLeg
+    to_entity: FlightLeg
+    join_sql: "inbound.tail_number = outbound.tail_number AND inbound.dest = outbound.origin AND outbound.std > inbound.sta"
+    cardinality: "one_to_one"
+
+  - name: crew_assigned_to_flight
+    from_entity: CrewMember
+    to_entity: FlightLeg
+    join_sql: "dim_crew_roster.assigned_flight = fact_flight_legs.flight_id"
+    cardinality: "many_to_one"
+
+  - name: flight_docks_at_gate
+    from_entity: FlightLeg
+    to_entity: AirportGate
+    join_sql: "fact_flight_legs.gate_id = dim_airport_gates.gate_id"
+    cardinality: "many_to_one"
+
+  - name: pax_transfers_between_flights
+    from_entity: PassengerConnection
+    to_entity: FlightLeg
+    join_sql: "fact_pax_connections.inbound_flight = inb.flight_id AND fact_pax_connections.outbound_flight = outb.flight_id"
+    cardinality: "many_to_many"
+
+certified_metrics:
+  - name: controllable_vs_reactionary_delay
+    display_name: "Controllable & Reactionary Delay Split"
+    owner: "occ-analytics@aerograph.aero"
+    certified: true
+    sql_expression: >
+      SUM(CASE WHEN delay_code LIKE 'IATA-93%' THEN delay_mins ELSE 0 END) AS reactionary_delay_mins,
+      SUM(CASE WHEN delay_code LIKE 'IATA-71%' THEN delay_mins ELSE 0 END) AS weather_delay_mins
+
+  - name: fdp_legality_buffer
+    display_name: "Crew FDP Legality Buffer (Mins)"
+    owner: "crew-scheduling@aerograph.aero"
+    certified: true
+    sql_expression: >
+      dim_crew_roster.fdp_remaining_mins - fact_flight_legs.delay_mins
+    alert_threshold: "< 0 triggers mandatory Standby-A1 Crew Swap"
+
+  - name: effective_mct_margin
+    display_name: "Effective Minimum Connection Time Margin"
+    owner: "hub-control@aerograph.aero"
+    certified: true
+    sql_expression: >
+      (fact_pax_connections.scheduled_connect_mins - inb.delay_mins + outb.delay_mins) - fact_pax_connections.mct_mins
+    alert_threshold: "< 0 indicates MISCONNECT; between -25 and 0 indicates Outbound Hold Candidate"
+
+  - name: effective_turnaround_deficit
+    display_name: "MEL-Adjusted Turnaround Deficit"
+    owner: "line-maintenance@aerograph.aero"
+    certified: true
+    sql_expression: >
+      GREATEST(0, inb.delay_mins - (scheduled_ground_mins - (dim_aircraft.base_min_turnaround_mins + dim_aircraft.mel_turnaround_penalty_mins)))
+
+genie_instructions:
+  - "Always include mel_turnaround_penalty_mins from dim_aircraft when estimating turnaround recovery times."
+  - "A crew member is ILLEGAL whenever fdp_legality_buffer < 0; automatically recommend STANDBY_A1_READY crew matching the same fleet qualification."
+  - "When quantifying passenger disruption, always report total passengers at risk AND rebooking_cost_usd sorted descending."
+
+table_lineage:
+  upstream_sources:
+    - "kafka://acars-oooi-telemetry -> bronze.acars_events -> silver.fact_flight_legs"
+    - "sap://aims-crew-roster -> bronze.crew_duty -> silver.dim_crew_roster"
+    - "amadeus://altéa-pnr-stream -> bronze.pnr_transfers -> silver.fact_pax_connections"
+  downstream_consumers:
+    - "Genie Space: DOH Hub Disruption & Turnaround Command"
+    - "Unity Catalog Page: Daily OCC Executive Scorecard"
+    - "Lakeflow Alert: FDP Breach & Widebody Gate Overlap"

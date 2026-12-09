@@ -1,0 +1,507 @@
+{
+  "metadata": {
+    "scenario_id": "DOH-WX-CASCADE-2026-1208",
+    "scenario_name": "Hub Convective Weather Turnaround & Disruption Cascade",
+    "hub_iata": "DOH",
+    "hub_name": "Hamad International Hub (Doha)",
+    "root_cause_tail": "A7-ALA",
+    "root_cause_flight": "FL-QR004",
+    "default_root_delay_mins": 145,
+    "weather_advisory": "SIGMET CONVECTIVE CELL — Gulf Holding Pattern + Wind Shear Corridor RWY 34L/R",
+    "simulation_epoch_utc": "2026-12-08T22:00:00Z"
+  },
+  "aircraft": [
+    {
+      "tail_number": "A7-ALA",
+      "fleet_type": "Airbus A350-900",
+      "icao_code": "A359",
+      "mel_status": "MEL-21-51-02 (Pack 2 Deferred, Cat C — APU Bleed Cooling +15m Turnaround)",
+      "mel_turnaround_penalty_mins": 15,
+      "base_min_turnaround_mins": 60,
+      "maintenance_due_hrs": 18.5,
+      "seat_capacity": 283,
+      "home_hub": "DOH",
+      "status": "AIRBORNE_DELAYED"
+    },
+    {
+      "tail_number": "A7-BAE",
+      "fleet_type": "Boeing 777-300ER",
+      "icao_code": "B77W",
+      "mel_status": "CLEAR",
+      "mel_turnaround_penalty_mins": 0,
+      "base_min_turnaround_mins": 70,
+      "maintenance_due_hrs": 64.0,
+      "seat_capacity": 354,
+      "home_hub": "DOH",
+      "status": "AT_GATE_READY"
+    },
+    {
+      "tail_number": "A7-AHX",
+      "fleet_type": "Airbus A320-200",
+      "icao_code": "A320",
+      "mel_status": "MEL-32-42-01 (Brake Temp Sensor #3 Deferred, Cat B)",
+      "mel_turnaround_penalty_mins": 0,
+      "base_min_turnaround_mins": 45,
+      "maintenance_due_hrs": 9.2,
+      "seat_capacity": 144,
+      "home_hub": "DOH",
+      "status": "BOARDING_PREP"
+    }
+  ],
+  "flight_legs": [
+    {
+      "flight_id": "FL-QR004",
+      "flight_number": "QR004",
+      "origin": "LHR",
+      "dest": "DOH",
+      "std": "2026-12-08T14:15:00Z",
+      "sta": "2026-12-08T22:45:00Z",
+      "etd": "2026-12-08T16:40:00Z",
+      "eta": "2026-12-09T01:10:00Z",
+      "delay_mins": 145,
+      "status": "DELAYED_WEATHER",
+      "delay_code": "IATA-71 (Weather En-Route / Holding)",
+      "tail_number": "A7-ALA",
+      "gate_id": "GATE-C14",
+      "is_root_cause": true,
+      "scheduled_turnaround_next_mins": 90,
+      "pax_booked": 271
+    },
+    {
+      "flight_id": "FL-QR832",
+      "flight_number": "QR832",
+      "origin": "DOH",
+      "dest": "BKK",
+      "std": "2026-12-09T00:15:00Z",
+      "sta": "2026-12-09T07:10:00Z",
+      "etd": "2026-12-09T02:25:00Z",
+      "eta": "2026-12-09T09:20:00Z",
+      "delay_mins": 130,
+      "status": "CASCADE_DELAY",
+      "delay_code": "IATA-93 (Aircraft Rotation / Late Inbound)",
+      "tail_number": "A7-ALA",
+      "gate_id": "GATE-C14",
+      "is_root_cause": false,
+      "scheduled_turnaround_next_mins": 95,
+      "pax_booked": 264
+    },
+    {
+      "flight_id": "FL-QR833",
+      "flight_number": "QR833",
+      "origin": "BKK",
+      "dest": "DOH",
+      "std": "2026-12-09T08:45:00Z",
+      "sta": "2026-12-09T16:05:00Z",
+      "etd": "2026-12-09T10:20:00Z",
+      "eta": "2026-12-09T17:40:00Z",
+      "delay_mins": 95,
+      "status": "CASCADE_DELAY_HOP2",
+      "delay_code": "IATA-93 (Downstream Rotation Hop-2)",
+      "tail_number": "A7-ALA",
+      "gate_id": "GATE-C14",
+      "is_root_cause": false,
+      "scheduled_turnaround_next_mins": null,
+      "pax_booked": 248
+    },
+    {
+      "flight_id": "FL-QR908",
+      "flight_number": "QR908",
+      "origin": "DOH",
+      "dest": "SYD",
+      "std": "2026-12-09T00:50:00Z",
+      "sta": "2026-12-09T15:10:00Z",
+      "etd": "2026-12-09T00:50:00Z",
+      "eta": "2026-12-09T15:10:00Z",
+      "delay_mins": 0,
+      "status": "ON_TIME_GATE_CONFLICT",
+      "delay_code": "NONE",
+      "tail_number": "A7-BAE",
+      "gate_id": "GATE-C14",
+      "is_root_cause": false,
+      "scheduled_turnaround_next_mins": null,
+      "pax_booked": 341
+    },
+    {
+      "flight_id": "FL-QR1014",
+      "flight_number": "QR1014",
+      "origin": "DOH",
+      "dest": "DXB",
+      "std": "2026-12-09T01:40:00Z",
+      "sta": "2026-12-09T02:55:00Z",
+      "etd": "2026-12-09T01:40:00Z",
+      "eta": "2026-12-09T02:55:00Z",
+      "delay_mins": 0,
+      "status": "HOLD_CANDIDATE",
+      "delay_code": "NONE",
+      "tail_number": "A7-AHX",
+      "gate_id": "GATE-A07",
+      "is_root_cause": false,
+      "scheduled_turnaround_next_mins": null,
+      "pax_booked": 132
+    },
+    {
+      "flight_id": "FL-QR016",
+      "flight_number": "QR016",
+      "origin": "MAN",
+      "dest": "DOH",
+      "std": "2026-12-08T13:50:00Z",
+      "sta": "2026-12-08T22:20:00Z",
+      "etd": "2026-12-08T14:05:00Z",
+      "eta": "2026-12-08T22:35:00Z",
+      "delay_mins": 15,
+      "status": "ARRIVED",
+      "delay_code": "IATA-81 (ATFM Flow Control)",
+      "tail_number": "A7-BAE",
+      "gate_id": "GATE-B04",
+      "is_root_cause": false,
+      "scheduled_turnaround_next_mins": 150,
+      "pax_booked": 318
+    }
+  ],
+  "crew_members": [
+    {
+      "crew_id": "CRW-101",
+      "name": "Capt. Tariq Al-Mansoor",
+      "role": "Captain (A350)",
+      "fdp_remaining_mins": 105,
+      "max_fdp_hrs": 13.0,
+      "base": "DOH",
+      "assigned_flight": "FL-QR832",
+      "duty_status": "ROSTERED"
+    },
+    {
+      "crew_id": "CRW-102",
+      "name": "FO Elena Rostova",
+      "role": "First Officer (A350)",
+      "fdp_remaining_mins": 165,
+      "max_fdp_hrs": 13.0,
+      "base": "DOH",
+      "assigned_flight": "FL-QR832",
+      "duty_status": "ROSTERED"
+    },
+    {
+      "crew_id": "CRW-103",
+      "name": "CS Nadia Haddad",
+      "role": "Cabin Senior (Widebody)",
+      "fdp_remaining_mins": 90,
+      "max_fdp_hrs": 14.0,
+      "base": "DOH",
+      "assigned_flight": "FL-QR832",
+      "duty_status": "ROSTERED"
+    },
+    {
+      "crew_id": "CRW-104",
+      "name": "Capt. Marcus Vance",
+      "role": "Captain (B777)",
+      "fdp_remaining_mins": 210,
+      "max_fdp_hrs": 13.0,
+      "base": "DOH",
+      "assigned_flight": "FL-QR908",
+      "duty_status": "ROSTERED"
+    },
+    {
+      "crew_id": "CRW-105",
+      "name": "Capt. Priya Nair",
+      "role": "Standby Captain (A350)",
+      "fdp_remaining_mins": 420,
+      "max_fdp_hrs": 13.0,
+      "base": "DOH",
+      "assigned_flight": null,
+      "duty_status": "STANDBY_A1_READY"
+    }
+  ],
+  "airport_gates": [
+    {
+      "gate_id": "GATE-C14",
+      "terminal": "Concourse C (North)",
+      "widebody_capable": true,
+      "icao_max_code": "Code F (A380/A350/B77W)",
+      "current_status": "OVERLAP_CONFLICT",
+      "dual_jetbridge": true,
+      "scheduled_occupants": ["FL-QR004", "FL-QR832", "FL-QR908"]
+    },
+    {
+      "gate_id": "GATE-C18",
+      "terminal": "Concourse C (North)",
+      "widebody_capable": true,
+      "icao_max_code": "Code E (A350/B77W)",
+      "current_status": "AVAILABLE_RECOVERY",
+      "dual_jetbridge": true,
+      "scheduled_occupants": []
+    },
+    {
+      "gate_id": "GATE-A07",
+      "terminal": "Concourse A (South)",
+      "widebody_capable": false,
+      "icao_max_code": "Code C (A320/B737)",
+      "current_status": "OCCUPIED_NORMAL",
+      "dual_jetbridge": false,
+      "scheduled_occupants": ["FL-QR1014"]
+    },
+    {
+      "gate_id": "GATE-B04",
+      "terminal": "Concourse B (East)",
+      "widebody_capable": true,
+      "icao_max_code": "Code E (A350/B77W)",
+      "current_status": "ACTIVE_DEBOARDING",
+      "dual_jetbridge": true,
+      "scheduled_occupants": ["FL-QR016"]
+    }
+  ],
+  "passenger_connections": [
+    {
+      "pnr": "PNR-8K4M2Q",
+      "pax_count": 14,
+      "tier": "Business / Platinum",
+      "inbound_flight": "FL-QR004",
+      "outbound_flight": "FL-QR908",
+      "scheduled_connect_mins": 125,
+      "mct_mins": 60,
+      "misconnect_risk": "CRITICAL_MISCONNECT",
+      "rebooking_cost_usd": 42000
+    },
+    {
+      "pnr": "PNR-3X9P7W",
+      "pax_count": 28,
+      "tier": "Economy Group",
+      "inbound_flight": "FL-QR004",
+      "outbound_flight": "FL-QR1014",
+      "scheduled_connect_mins": 175,
+      "mct_mins": 45,
+      "misconnect_risk": "HIGH_HOLD_CANDIDATE",
+      "rebooking_cost_usd": 16800
+    },
+    {
+      "pnr": "PNR-6R2T5N",
+      "pax_count": 42,
+      "tier": "Mixed (Same-Tail Thru)",
+      "inbound_flight": "FL-QR004",
+      "outbound_flight": "FL-QR832",
+      "scheduled_connect_mins": 90,
+      "mct_mins": 45,
+      "misconnect_risk": "PROTECTED_SAME_TAIL",
+      "rebooking_cost_usd": 0
+    },
+    {
+      "pnr": "PNR-9V1D4L",
+      "pax_count": 19,
+      "tier": "Business / Gold",
+      "inbound_flight": "FL-QR016",
+      "outbound_flight": "FL-QR832",
+      "scheduled_connect_mins": 115,
+      "mct_mins": 60,
+      "misconnect_risk": "LOW_EXTENDED_WAIT",
+      "rebooking_cost_usd": 1900
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-OP-1",
+      "source": "A7-ALA",
+      "target": "FL-QR004",
+      "type": "OPERATES",
+      "label": "OPERATES",
+      "properties": { "dispatch_release": "REL-004-MEL", "fuel_uplift_kg": 49200 }
+    },
+    {
+      "id": "E-OP-2",
+      "source": "A7-ALA",
+      "target": "FL-QR832",
+      "type": "OPERATES",
+      "label": "OPERATES",
+      "properties": { "dispatch_release": "PENDING_CREW_LEGAL", "mel_impact": "+15m cooling" }
+    },
+    {
+      "id": "E-OP-3",
+      "source": "A7-ALA",
+      "target": "FL-QR833",
+      "type": "OPERATES",
+      "label": "OPERATES",
+      "properties": { "dispatch_release": "PROJECTED_HOP2" }
+    },
+    {
+      "id": "E-OP-4",
+      "source": "A7-BAE",
+      "target": "FL-QR016",
+      "type": "OPERATES",
+      "label": "OPERATES",
+      "properties": { "dispatch_release": "COMPLETED" }
+    },
+    {
+      "id": "E-OP-5",
+      "source": "A7-BAE",
+      "target": "FL-QR908",
+      "type": "OPERATES",
+      "label": "OPERATES",
+      "properties": { "dispatch_release": "CLEARED_AWAITING_GATE" }
+    },
+    {
+      "id": "E-OP-6",
+      "source": "A7-AHX",
+      "target": "FL-QR1014",
+      "type": "OPERATES",
+      "label": "OPERATES",
+      "properties": { "dispatch_release": "HOLD_EVALUATION" }
+    },
+    {
+      "id": "E-TA-1",
+      "source": "FL-QR004",
+      "target": "FL-QR832",
+      "type": "TURNAROUND_TO",
+      "label": "TURNAROUND_TO (90m sched / 75m min)",
+      "properties": { "scheduled_ground_mins": 90, "min_turnaround_mins": 75, "buffer_mins": 15 }
+    },
+    {
+      "id": "E-TA-2",
+      "source": "FL-QR832",
+      "target": "FL-QR833",
+      "type": "TURNAROUND_TO",
+      "label": "TURNAROUND_TO (95m sched / 60m min)",
+      "properties": { "scheduled_ground_mins": 95, "min_turnaround_mins": 60, "buffer_mins": 35 }
+    },
+    {
+      "id": "E-TA-3",
+      "source": "FL-QR016",
+      "target": "FL-QR908",
+      "type": "TURNAROUND_TO",
+      "label": "TURNAROUND_TO (150m sched / 70m min)",
+      "properties": { "scheduled_ground_mins": 150, "min_turnaround_mins": 70, "buffer_mins": 80 }
+    },
+    {
+      "id": "E-CRW-1",
+      "source": "CRW-101",
+      "target": "FL-QR832",
+      "type": "ASSIGNED_TO",
+      "label": "ASSIGNED_TO (FDP 105m)",
+      "properties": { "seat_position": "PIC", "fdp_buffer_mins": 105 }
+    },
+    {
+      "id": "E-CRW-2",
+      "source": "CRW-102",
+      "target": "FL-QR832",
+      "type": "ASSIGNED_TO",
+      "label": "ASSIGNED_TO (FDP 165m)",
+      "properties": { "seat_position": "SIC", "fdp_buffer_mins": 165 }
+    },
+    {
+      "id": "E-CRW-3",
+      "source": "CRW-103",
+      "target": "FL-QR832",
+      "type": "ASSIGNED_TO",
+      "label": "ASSIGNED_TO (FDP 90m)",
+      "properties": { "seat_position": "PURSER", "fdp_buffer_mins": 90 }
+    },
+    {
+      "id": "E-CRW-4",
+      "source": "CRW-104",
+      "target": "FL-QR908",
+      "type": "ASSIGNED_TO",
+      "label": "ASSIGNED_TO (FDP 210m)",
+      "properties": { "seat_position": "PIC", "fdp_buffer_mins": 210 }
+    },
+    {
+      "id": "E-GATE-1",
+      "source": "FL-QR004",
+      "target": "GATE-C14",
+      "type": "DOCKS_AT",
+      "label": "DOCKS_AT",
+      "properties": { "window_utc": "22:45Z-00:15Z (Delayed -> 01:10Z-02:25Z)" }
+    },
+    {
+      "id": "E-GATE-2",
+      "source": "FL-QR832",
+      "target": "GATE-C14",
+      "type": "DOCKS_AT",
+      "label": "DOCKS_AT",
+      "properties": { "window_utc": "Pushback 02:25Z" }
+    },
+    {
+      "id": "E-GATE-3",
+      "source": "FL-QR908",
+      "target": "GATE-C14",
+      "type": "DOCKS_AT",
+      "label": "DOCKS_AT (CONFLICT)",
+      "properties": { "window_utc": "00:20Z-00:50Z (Blocked by A7-ALA)", "recovery_gate": "GATE-C18" }
+    },
+    {
+      "id": "E-GATE-4",
+      "source": "FL-QR1014",
+      "target": "GATE-A07",
+      "type": "DOCKS_AT",
+      "label": "DOCKS_AT",
+      "properties": { "window_utc": "00:55Z-01:40Z" }
+    },
+    {
+      "id": "E-GATE-5",
+      "source": "FL-QR016",
+      "target": "GATE-B04",
+      "type": "DOCKS_AT",
+      "label": "DOCKS_AT",
+      "properties": { "window_utc": "22:35Z-23:40Z" }
+    },
+    {
+      "id": "E-PAX-1",
+      "source": "PNR-8K4M2Q",
+      "target": "FL-QR004",
+      "type": "TRANSFERS_BETWEEN",
+      "label": "INBOUND (14 Pax)",
+      "properties": { "leg_role": "INBOUND", "mct_mins": 60 }
+    },
+    {
+      "id": "E-PAX-2",
+      "source": "PNR-8K4M2Q",
+      "target": "FL-QR908",
+      "type": "TRANSFERS_BETWEEN",
+      "label": "OUTBOUND (MCT 60m)",
+      "properties": { "leg_role": "OUTBOUND", "mct_mins": 60 }
+    },
+    {
+      "id": "E-PAX-3",
+      "source": "PNR-3X9P7W",
+      "target": "FL-QR004",
+      "type": "TRANSFERS_BETWEEN",
+      "label": "INBOUND (28 Pax)",
+      "properties": { "leg_role": "INBOUND", "mct_mins": 45 }
+    },
+    {
+      "id": "E-PAX-4",
+      "source": "PNR-3X9P7W",
+      "target": "FL-QR1014",
+      "type": "TRANSFERS_BETWEEN",
+      "label": "OUTBOUND (MCT 45m)",
+      "properties": { "leg_role": "OUTBOUND", "mct_mins": 45 }
+    },
+    {
+      "id": "E-PAX-5",
+      "source": "PNR-6R2T5N",
+      "target": "FL-QR004",
+      "type": "TRANSFERS_BETWEEN",
+      "label": "INBOUND (42 Pax)",
+      "properties": { "leg_role": "INBOUND", "mct_mins": 45 }
+    },
+    {
+      "id": "E-PAX-6",
+      "source": "PNR-6R2T5N",
+      "target": "FL-QR832",
+      "type": "TRANSFERS_BETWEEN",
+      "label": "OUTBOUND (Same Tail)",
+      "properties": { "leg_role": "OUTBOUND", "mct_mins": 45 }
+    },
+    {
+      "id": "E-PAX-7",
+      "source": "PNR-9V1D4L",
+      "target": "FL-QR016",
+      "type": "TRANSFERS_BETWEEN",
+      "label": "INBOUND (19 Pax)",
+      "properties": { "leg_role": "INBOUND", "mct_mins": 60 }
+    },
+    {
+      "id": "E-PAX-8",
+      "source": "PNR-9V1D4L",
+      "target": "FL-QR832",
+      "type": "TRANSFERS_BETWEEN",
+      "label": "OUTBOUND (MCT 60m)",
+      "properties": { "leg_role": "OUTBOUND", "mct_mins": 60 }
+    }
+  ]
+}
