@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_ingested_at": "2026-12-08T06:00:00Z",
+  "last_ingested_at": "2026-12-10T16:39:39Z",
   "concepts": [
     {
       "id": "concept-property-graphs",
@@ -212,6 +212,39 @@
     }
   ],
   "changelog": [
+    {
+      "id": "chg-2026-12-01-spanner-ac9ee62b",
+      "date": "2026-12-01",
+      "platform": "spanner",
+      "title": "Spanner Update (December 01, 2026): Feature Visual graph modeling in Spanner Studio is generally available ( GA )",
+      "summary": "Feature Visual graph modeling in Spanner Studio is generally available ( GA ). You can also use it to model schemaless property graphs. Visual modeling supports the following approaches: For schema-based property graphs, you can visually create and modify schemas from scratch, from existing tables, or from a combinatio",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
+      "source_url": "https://docs.cloud.google.com/spanner/docs/release-notes#December_01_2026",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
+    {
+      "id": "chg-2026-11-18-spanner-ea27458b",
+      "date": "2026-11-18",
+      "platform": "spanner",
+      "title": "Spanner Update (November 18, 2026): Feature QueryData generates Graph Query Language (GQL) queries from natural language questions about you",
+      "summary": "Feature QueryData generates Graph Query Language (GQL) queries from natural language questions about your Spanner Graph property graphs. Your AI agent and LLM applications can explore connected data without writing GQL. Specify graph_ids in your request to generate GQL, and use optional context sets to improve accuracy",
+      "concept_id": "concept-multihop-traversal",
+      "airline_example": "Accelerates multi-hop turnaround propagation (QR004 -> QR832 -> QR833) while evaluating crew FDP legality margins and gate conflicts along the rotation chain.",
+      "source_url": "https://docs.cloud.google.com/spanner/docs/release-notes#November_18_2026",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
+    {
+      "id": "chg-2026-12-10-fabric-76021bc6",
+      "date": "2026-12-10",
+      "platform": "fabric",
+      "title": "Query templates in Fabric data agents: Faster, more consistent answers for SQL and semantic models (Preview)",
+      "summary": "Data agents in Microsoft Fabric let people ask questions about their data in plain language. Behind every answer, the agent has to turn that question into the right SQL or DAX query. For new or complex questions, the agent needs to explore the schema, reason about business logic and generate a query. But many of the qu",
+      "concept_id": "concept-semantic-layers",
+      "airline_example": "Guarantees OCC analysts and Genie agents calculate identical Effective MCT Margin and IATA-93 reactionary delay splits across all DOH hub departures.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Query-templates-in-Fabric-data-agents-Faster-more-consistent/ba-p/5462763",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
     {
       "id": "chg-2026-12-06-spanner-gql-next",
       "date": "2026-12-06",
