@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_ingested_at": "2026-12-10T16:39:39Z",
+  "last_ingested_at": "2026-12-11T17:53:42Z",
   "concepts": [
     {
       "id": "concept-property-graphs",
@@ -212,6 +212,17 @@
     }
   ],
   "changelog": [
+    {
+      "id": "chg-2026-12-11-fabric-0325734d",
+      "date": "2026-12-11",
+      "platform": "fabric",
+      "title": "Share ontologies across organizations with IQ Sharing (Preview)",
+      "summary": "Organizations everywhere are deploying agents to boost productivity. To turn data into reliable insights, those agents need context: what each entity represents and how entities relate to each other. The people who produce the data understand that meaning best, so they need a way to define it and share it along with th",
+      "concept_id": "concept-agentic-grounding",
+      "airline_example": "Grounds hub-recovery AI agents in verified PNR rebooking cost and crew standby rosters to decide whether to hold QR1014 by 20 mins for 28 connecting passengers.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Share-ontologies-across-organizations-with-IQ-Sharing-Preview/ba-p/5464304",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
     {
       "id": "chg-2026-12-01-spanner-ac9ee62b",
       "date": "2026-12-01",
