@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_ingested_at": "2026-12-11T17:53:42Z",
+  "last_ingested_at": "2026-12-14T17:06:35Z",
   "concepts": [
     {
       "id": "concept-property-graphs",
@@ -212,6 +212,28 @@
     }
   ],
   "changelog": [
+    {
+      "id": "chg-2026-12-14-fabric-07b6a261",
+      "date": "2026-12-14",
+      "platform": "fabric",
+      "title": "How we engineer reliability in Microsoft Fabric",
+      "summary": "The pace of AI innovation is constantly accelerating, creating new opportunities for organizations to transform how they work. As these capabilities scale, reliability must remain a cornerstone, so the data, insights, and AI experiences you depend on are consistently trustworthy. That foundation matters because organiz",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/How-we-engineer-reliability-in-Microsoft-Fabric/ba-p/5460775",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
+    {
+      "id": "chg-2026-12-14-fabric-fb245f3e",
+      "date": "2026-12-14",
+      "platform": "fabric",
+      "title": "OneLake and the Open Lakehouse: Celebrating progress and what's next for Apache Iceberg, Polaris, and Ossie (Incubating)",
+      "summary": "Making open data truly open across formats, engines, catalogs, and AI. The future of data and AI is open, and the momentum behind open data technologies has never been stronger. Over the past few years, Apache Iceberg &nbsp;has emerged as a foundational technology for modern data platforms. What started as an open tabl",
+      "concept_id": "concept-multihop-traversal",
+      "airline_example": "Accelerates multi-hop turnaround propagation (QR004 -> QR832 -> QR833) while evaluating crew FDP legality margins and gate conflicts along the rotation chain.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/OneLake-and-the-Open-Lakehouse-Celebrating-progress-and-what-s/ba-p/5465560",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
     {
       "id": "chg-2026-12-11-fabric-0325734d",
       "date": "2026-12-11",
