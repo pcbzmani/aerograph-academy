@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_ingested_at": "2026-12-14T17:06:35Z",
+  "last_ingested_at": "2026-12-15T21:27:16Z",
   "concepts": [
     {
       "id": "concept-property-graphs",
@@ -212,6 +212,28 @@
     }
   ],
   "changelog": [
+    {
+      "id": "chg-2026-12-15-fabric-2f2eac94",
+      "date": "2026-12-15",
+      "platform": "fabric",
+      "title": "Bring your catalog, not your data: How we designed Catalog Federation in Microsoft OneLake (Generally Available)",
+      "summary": "Most organizations don't have one data estate. They have several. Tables live in AWS Glue, Google Cloud Storage and Azure Data Lake Storage, and each estate is governed by a different catalog - Dremio Catalog, AWS Glue Data Catalog, Google Lakehouse Runtime Catalog, or one of the many catalogs built on Apache Iceberg. ",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Bring-your-catalog-not-your-data-How-we-designed-Catalog/ba-p/5464636",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
+    {
+      "id": "chg-2026-12-15-fabric-85878625",
+      "date": "2026-12-15",
+      "platform": "fabric",
+      "title": "2026 in review: The Microsoft Fabric and Power BI stories that defined the year",
+      "summary": "In 2026, the Microsoft Fabric and Power BI blogs documented a remarkable year of product innovation. From agentic analytics and real-time intelligence to more governed data, modernized integration, and new ways to build applications and reports, our product teams delivered outstanding work. To recognize and celebrate t",
+      "concept_id": "concept-agentic-grounding",
+      "airline_example": "Grounds hub-recovery AI agents in verified PNR rebooking cost and crew standby rosters to decide whether to hold QR1014 by 20 mins for 28 connecting passengers.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/2026-in-review-The-Microsoft-Fabric-and-Power-BI-stories-that/ba-p/5468308",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
     {
       "id": "chg-2026-12-14-fabric-07b6a261",
       "date": "2026-12-14",
