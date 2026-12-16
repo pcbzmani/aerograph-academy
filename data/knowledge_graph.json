@@ -228,7 +228,7 @@
       "date": "2026-12-15",
       "platform": "fabric",
       "title": "Bring your catalog, not your data: How we designed Catalog Federation in Microsoft OneLake (Generally Available)",
-      "summary": "Most organizations don't have one data estate. They have several. Tables live in AWS Glue, Google Cloud Storage and Azure Data Lake Storage, and each estate is governed by a different catalog - Dremio Catalog, AWS Glue Data Catalog, Google Lakehouse Runtime Catalog, or one of the many catalogs built on Apache Iceberg. ",
+      "summary": "Most organizations don't have one data estate. They have several. Tables live in AWS Glue, Google Cloud Storage and Azure Data Lake Storage, and each estate is governed by a different catalog - Dremio Catalog, AWS Glue Data Catalog, Google Lakehouse Runtime Catalog, or one of the many catalogs built on Apache Iceberg.",
       "concept_id": "concept-property-graphs",
       "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
       "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Bring-your-catalog-not-your-data-How-we-designed-Catalog/ba-p/5464636",
@@ -261,7 +261,7 @@
       "date": "2026-12-14",
       "platform": "fabric",
       "title": "OneLake and the Open Lakehouse: Celebrating progress and what's next for Apache Iceberg, Polaris, and Ossie (Incubating)",
-      "summary": "Making open data truly open across formats, engines, catalogs, and AI. The future of data and AI is open, and the momentum behind open data technologies has never been stronger. Over the past few years, Apache Iceberg &nbsp;has emerged as a foundational technology for modern data platforms. What started as an open tabl",
+      "summary": "Making open data truly open across formats, engines, catalogs, and AI. The future of data and AI is open, and the momentum behind open data technologies has never been stronger. Over the past few years, Apache Iceberg has emerged as a foundational technology for modern data platforms. What started as an open tabl",
       "concept_id": "concept-multihop-traversal",
       "airline_example": "Accelerates multi-hop turnaround propagation (QR004 -> QR832 -> QR833) while evaluating crew FDP legality margins and gate conflicts along the rotation chain.",
       "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/OneLake-and-the-Open-Lakehouse-Celebrating-progress-and-what-s/ba-p/5465560",
@@ -276,28 +276,6 @@
       "concept_id": "concept-agentic-grounding",
       "airline_example": "Grounds hub-recovery AI agents in verified PNR rebooking cost and crew standby rosters to decide whether to hold QR1014 by 20 mins for 28 connecting passengers.",
       "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Share-ontologies-across-organizations-with-IQ-Sharing-Preview/ba-p/5464304",
-      "ingested_by": "auto_ingest_offline_mapper"
-    },
-    {
-      "id": "chg-2026-12-01-spanner-ac9ee62b",
-      "date": "2026-12-01",
-      "platform": "spanner",
-      "title": "Spanner Update (December 01, 2026): Feature Visual graph modeling in Spanner Studio is generally available ( GA )",
-      "summary": "Feature Visual graph modeling in Spanner Studio is generally available ( GA ). You can also use it to model schemaless property graphs. Visual modeling supports the following approaches: For schema-based property graphs, you can visually create and modify schemas from scratch, from existing tables, or from a combinatio",
-      "concept_id": "concept-property-graphs",
-      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
-      "source_url": "https://docs.cloud.google.com/spanner/docs/release-notes#December_01_2026",
-      "ingested_by": "auto_ingest_offline_mapper"
-    },
-    {
-      "id": "chg-2026-11-18-spanner-ea27458b",
-      "date": "2026-11-18",
-      "platform": "spanner",
-      "title": "Spanner Update (November 18, 2026): Feature QueryData generates Graph Query Language (GQL) queries from natural language questions about you",
-      "summary": "Feature QueryData generates Graph Query Language (GQL) queries from natural language questions about your Spanner Graph property graphs. Your AI agent and LLM applications can explore connected data without writing GQL. Specify graph_ids in your request to generate GQL, and use optional context sets to improve accuracy",
-      "concept_id": "concept-multihop-traversal",
-      "airline_example": "Accelerates multi-hop turnaround propagation (QR004 -> QR832 -> QR833) while evaluating crew FDP legality margins and gate conflicts along the rotation chain.",
-      "source_url": "https://docs.cloud.google.com/spanner/docs/release-notes#November_18_2026",
       "ingested_by": "auto_ingest_offline_mapper"
     },
     {
@@ -356,6 +334,17 @@
       "ingested_by": "seed_baseline"
     },
     {
+      "id": "chg-2026-12-01-spanner-ac9ee62b",
+      "date": "2026-12-01",
+      "platform": "spanner",
+      "title": "Spanner Update (December 01, 2026): Feature Visual graph modeling in Spanner Studio is generally available ( GA )",
+      "summary": "Feature Visual graph modeling in Spanner Studio is generally available ( GA ). You can also use it to model schemaless property graphs. Visual modeling supports the following approaches: For schema-based property graphs, you can visually create and modify schemas from scratch, from existing tables, or from a combinatio",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
+      "source_url": "https://docs.cloud.google.com/spanner/docs/release-notes#December_01_2026",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
+    {
       "id": "chg-2026-11-30-databricks-lineage-agents",
       "date": "2026-11-30",
       "platform": "databricks",
@@ -365,6 +354,17 @@
       "airline_example": "Audits how Amadeus PNR streams and AIMS crew rosters feed the OCC Hold-vs-Rebook optimization metric with zero unverified joins.",
       "source_url": "https://docs.databricks.com/en/genie/index.html",
       "ingested_by": "seed_baseline"
+    },
+    {
+      "id": "chg-2026-11-18-spanner-ea27458b",
+      "date": "2026-11-18",
+      "platform": "spanner",
+      "title": "Spanner Update (November 18, 2026): Feature QueryData generates Graph Query Language (GQL) queries from natural language questions about you",
+      "summary": "Feature QueryData generates Graph Query Language (GQL) queries from natural language questions about your Spanner Graph property graphs. Your AI agent and LLM applications can explore connected data without writing GQL. Specify graph_ids in your request to generate GQL, and use optional context sets to improve accuracy",
+      "concept_id": "concept-multihop-traversal",
+      "airline_example": "Accelerates multi-hop turnaround propagation (QR004 -> QR832 -> QR833) while evaluating crew FDP legality margins and gate conflicts along the rotation chain.",
+      "source_url": "https://docs.cloud.google.com/spanner/docs/release-notes#November_18_2026",
+      "ingested_by": "auto_ingest_offline_mapper"
     }
   ]
 }

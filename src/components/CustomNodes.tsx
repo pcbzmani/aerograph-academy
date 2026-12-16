@@ -25,7 +25,8 @@ export interface AirlineNodeData {
   id: string;
   title: string;
   subtitle: string;
-  badgeText: string;
+  badgeText?: string;
+  badgeDimmed?: boolean;
   severity: "critical" | "warning" | "ok" | "info";
   metaLine: string;
   platformTag?: string;
@@ -132,13 +133,19 @@ export function AirlineEntityNode({ data, selected }: NodeProps<AirlineNodeData>
         {data.subtitle}
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-1.5">
-        <span
-          className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-mono font-semibold ${style.badge}`}
-        >
-          {data.badgeText}
-        </span>
-      </div>
+      {data.badgeText && (
+        <div className="mt-2 flex items-center justify-between gap-1.5">
+          <span
+            className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-mono font-semibold ${
+              data.badgeDimmed
+                ? "border border-slate-700/80 bg-slate-800/70 text-slate-400 line-through opacity-75"
+                : style.badge
+            }`}
+          >
+            {data.badgeText}
+          </span>
+        </div>
+      )}
 
       <div className="mt-1.5 border-t border-slate-700/60 pt-1 text-[10px] text-slate-400 truncate">
         {data.metaLine}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Play,
   Code2,
@@ -45,8 +45,19 @@ export function PlatformSandbox({
     fabric: "fabric-iq-kql",
   });
   const [showSchemaDrawer, setShowSchemaDrawer] = useState(false);
+  const [schemaDrawerPlatform, setSchemaDrawerPlatform] =
+    useState<PlatformId>("spanner");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [lastRunStamp, setLastRunStamp] = useState<string>("Ready (Live Reactive)");
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const presets = useMemo(
     () => buildSandboxPresets(dataset, simulation),
@@ -78,10 +89,23 @@ export function PlatformSandbox({
     [presets, selectedPresetByPlatform]
   );
 
-  const handleCopy = (key: string, text: string) => {
-    navigator.clipboard?.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1600);
+  const handleCopy = async (key: string, text: string) => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      if (copyTimeoutRef.current !== null) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+      copyTimeoutRef.current = setTimeout(() => {
+        setCopiedKey(null);
+        copyTimeoutRef.current = null;
+      }, 1600);
+    } catch {
+      // Clipboard access denied or unavailable in non-secure context
+    }
   };
 
   const handleRunSimulationQuery = (plat: PlatformId) => {
@@ -412,51 +436,74 @@ export function PlatformSandbox({
       )}
 
       {/* Raw Schema Blueprint Drawer */}
-      {showSchemaDrawer && (
-        <div className="rounded-2xl border border-slate-700 bg-cockpit-900 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <div>
-              <h4 className="text-sm font-bold text-white">
-                Production Schema Artifact:{" "}
-                <code className="text-sky-300">
-                  {
-                    rawSchemaMap[
-                      activeTab === "compare" ? "spanner" : activeTab
-                    ].filename
+      {showSchemaDrawer && (() => {
+        const effectiveSchemaPlatform: PlatformId =
+          activeTab === "compare" ? schemaDrawerPlatform : activeTab;
+        const activeSchema = rawSchemaMap[effectiveSchemaPlatform];
+        return (
+          <div className="rounded-2xl border border-slate-700 bg-cockpit-900 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <h4 className="text-sm font-bold text-white">
+                  Production Schema Artifact:{" "}
+                  <code className="text-sky-300">{activeSchema.filename}</code>
+                </h4>
+                <p className="text-xs text-slate-400">
+                  Loaded directly from Git-backed <code>/data/schemas/</code> at
+                  static build time ({activeSchema.lang}).
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {activeTab === "compare" && (
+                  <div
+                    role="group"
+                    aria-label="Select platform schema artifact"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-cockpit-950 p-1"
+                  >
+                    {(["spanner", "databricks", "fabric"] as const).map(
+                      (plat) => {
+                        const meta = getPlatformMeta(plat);
+                        const isSelected = schemaDrawerPlatform === plat;
+                        return (
+                          <button
+                            key={plat}
+                            type="button"
+                            onClick={() => setSchemaDrawerPlatform(plat)}
+                            className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                              isSelected
+                                ? "bg-sky-500 text-slate-950"
+                                : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                            }`}
+                          >
+                            {meta.shortName}
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopy(activeSchema.filename, activeSchema.content)
                   }
-                </code>
-              </h4>
-              <p className="text-xs text-slate-400">
-                Loaded directly from Git-backed <code>/data/schemas/</code> at
-                static build time.
-              </p>
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:border-sky-500"
+                >
+                  {copiedKey === activeSchema.filename ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  Copy Full Schema
+                </button>
+              </div>
             </div>
-            <button
-              onClick={() => {
-                const target =
-                  rawSchemaMap[activeTab === "compare" ? "spanner" : activeTab];
-                handleCopy(target.filename, target.content);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:border-sky-500"
-            >
-              {copiedKey ===
-              rawSchemaMap[activeTab === "compare" ? "spanner" : activeTab]
-                .filename ? (
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" />
-              )}
-              Copy Full Schema
-            </button>
+            <pre className="mt-3 max-h-[420px] overflow-auto rounded-xl border border-slate-800 bg-cockpit-950 p-4 font-mono text-[11.5px] leading-relaxed text-slate-200">
+              {activeSchema.content}
+            </pre>
           </div>
-          <pre className="mt-3 max-h-[420px] overflow-auto rounded-xl border border-slate-800 bg-cockpit-950 p-4 font-mono text-[11.5px] text-slate-200 leading-relaxed">
-            {
-              rawSchemaMap[activeTab === "compare" ? "spanner" : activeTab]
-                .content
-            }
-          </pre>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

@@ -141,8 +141,15 @@ export function AeroGraphApp({
           </div>
 
           {/* Primary Navigation Tabs */}
-          <nav className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+          <nav
+            role="tablist"
+            aria-label="Primary workspace views"
+            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 p-1"
+          >
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "explorer"}
               onClick={() => setActiveTab("explorer")}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
                 activeTab === "explorer"
@@ -154,6 +161,9 @@ export function AeroGraphApp({
               Ontology &amp; Graph Explorer
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "techspaces"}
               onClick={() => setActiveTab("techspaces")}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
                 activeTab === "techspaces"
@@ -165,6 +175,9 @@ export function AeroGraphApp({
               How It Looks in Each Tech Space
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "sandbox"}
               onClick={() => setActiveTab("sandbox")}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
                 activeTab === "sandbox"
@@ -176,6 +189,9 @@ export function AeroGraphApp({
               Side-by-Side Platform Sandbox
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "changelog"}
               onClick={() => setActiveTab("changelog")}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
                 activeTab === "changelog"
@@ -310,7 +326,9 @@ export function AeroGraphApp({
                     </span>
                   </label>
                   <button
+                    type="button"
                     onClick={handleResetScenario}
+                    aria-label="Reset scenario to default values"
                     title="Reset Scenario to Default (145m)"
                     className="rounded-lg border border-slate-700 p-1.5 text-slate-400 hover:border-slate-500 hover:text-white"
                   >
@@ -443,10 +461,17 @@ export function AeroGraphApp({
       </main>
 
       <footer className="mt-10 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        <div className="mx-auto max-w-[1520px] px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="mx-auto flex max-w-[1520px] flex-col items-center justify-between gap-2 px-4 sm:flex-row">
           <span>
-            AeroGraph Academy · 100% Static Git-Backed Engineering Workbench
-            (Next.js + Netlify)
+            AeroGraph Academy · 100% Static Git-Backed Engineering Workbench ·{" "}
+            <a
+              href="https://manikandanmuthiah.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-sky-400 transition-colors hover:text-sky-300"
+            >
+              Built by Manikandan Muthiah
+            </a>
           </span>
           <span className="font-mono text-[11px] text-slate-400">
             Dataset: {dataset.metadata.scenario_id} · KG v{knowledgeGraph.version}

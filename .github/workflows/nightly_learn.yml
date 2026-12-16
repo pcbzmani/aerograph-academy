@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: nightly-knowledge-graph
+  cancel-in-progress: false
+
 jobs:
   ingest-and-rebuild:
     runs-on: ubuntu-latest
@@ -26,10 +30,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Python dependencies
+      - name: Install Python dependencies (if any)
         run: |
-          python -m pip install --upgrade pip
-          pip install -r scripts/requirements.txt
+          if grep -Eqv '^\s*(#|$)' scripts/requirements.txt; then
+            python -m pip install --upgrade pip
+            pip install -r scripts/requirements.txt
+          else
+            echo "No external Python dependencies required (stdlib-only pipeline)."
+          fi
 
       - name: Run Auto-Ingest Knowledge Pipeline
         env:
@@ -41,14 +49,30 @@ jobs:
             python scripts/auto_ingest.py
           fi
 
+      - name: Check for knowledge graph updates
+        id: kg_diff
+        run: |
+          if git diff --quiet -- data/knowledge_graph.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js 22
+        if: (steps.kg_diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch') && github.event.inputs.dry_run != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
       - name: Verify Next.js Static Export Build
-        if: github.event.inputs.dry_run != 'true'
+        if: (steps.kg_diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch') && github.event.inputs.dry_run != 'true'
         run: |
           npm ci
           npm run build
 
       - name: Commit Updated Knowledge Graph to main (Triggers Netlify Rebuild)
-        if: github.event.inputs.dry_run != 'true'
+        if: steps.kg_diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true'
         run: |
           git config user.name "aerograph-bot"
           git config user.email "aerograph-bot@users.noreply.github.com"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactFlow, {
   Background,
   Controls,
@@ -8,6 +8,7 @@ import ReactFlow, {
   MarkerType,
   type Edge,
   type Node,
+  type ReactFlowInstance,
   useNodesState,
   useEdgesState,
 } from "reactflow";
@@ -30,6 +31,7 @@ import type {
   PlatformId,
 } from "@/lib/types";
 import { formatUtcTime, getPlatformMeta } from "@/lib/simulation-engine";
+import { isSafeHttpUrl } from "@/lib/url";
 import {
   AirlineEntityNode,
   KnowledgeConceptNode,
@@ -99,6 +101,19 @@ export function GraphExplorer({
     "all"
   );
   const [selectedNodeId, setSelectedNodeId] = useState<string>("FL-QR004");
+  const [rfInstance, setRfInstance] = useState<ReactFlowInstance | null>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
 
   useEffect(() => {
     if (focusedConceptId) {
@@ -125,7 +140,21 @@ export function GraphExplorer({
     };
 
     for (const ac of dataset.aircraft) {
-      const hasMel = ac.mel_status !== "CLEAR";
+      const hasMelPenalty = ac.mel_turnaround_penalty_mins > 0;
+      const hasMelAdvisory = ac.mel_status !== "CLEAR" && !hasMelPenalty;
+      const melPenaltyActive = hasMelPenalty && simulation.includeMelPenalty;
+
+      let badgeText: string | undefined = "MEL CLEAR";
+      let badgeDimmed = false;
+      if (hasMelPenalty) {
+        badgeText = melPenaltyActive
+          ? `MEL +${ac.mel_turnaround_penalty_mins}m TURN`
+          : `MEL +${ac.mel_turnaround_penalty_mins}m (OFF)`;
+        badgeDimmed = !simulation.includeMelPenalty;
+      } else if (hasMelAdvisory) {
+        badgeText = "MEL ADVISORY";
+      }
+
       nodes.push({
         id: ac.tail_number,
         type: "airlineEntity",
@@ -135,15 +164,16 @@ export function GraphExplorer({
           id: ac.tail_number,
           title: `${ac.tail_number} · ${ac.icao_code}`,
           subtitle: ac.fleet_type,
-          badgeText: hasMel
-            ? `MEL +${ac.mel_turnaround_penalty_mins}m TURN`
-            : "MEL CLEAR",
+          badgeText,
+          badgeDimmed,
           severity:
             ac.tail_number === "A7-ALA" && simulation.rootDelayMins >= 60
               ? "critical"
-              : hasMel
+              : melPenaltyActive
                 ? "warning"
-                : "ok",
+                : hasMelAdvisory
+                  ? "info"
+                  : "ok",
           metaLine: `Maint Due: ${ac.maintenance_due_hrs}h · MinTurn ${ac.base_min_turnaround_mins}m`,
           platformTag: platTag("Aircraft"),
           highlighted: highlightSet.has(ac.tail_number),
@@ -335,12 +365,14 @@ export function GraphExplorer({
         source: e.source,
         target: e.target,
         label: e.type,
-        animated: Boolean(
-          isCrewBreach ||
-            isGateConflict ||
-            isPnrRisk ||
-            (isTurnaround && simulation.rootDelayMins >= 60 && e.source !== "FL-QR016")
-        ),
+        animated:
+          !prefersReducedMotion &&
+          Boolean(
+            isCrewBreach ||
+              isGateConflict ||
+              isPnrRisk ||
+              (isTurnaround && simulation.rootDelayMins >= 60 && e.source !== "FL-QR016")
+          ),
         style: {
           stroke,
           strokeWidth: isCrewBreach || isGateConflict || isTurnaround ? 2.4 : 1.5,
@@ -362,7 +394,7 @@ export function GraphExplorer({
     });
 
     return { nodes, edges };
-  }, [dataset, simulation, highlightedNodeIds, platformFilter]);
+  }, [dataset, simulation, highlightedNodeIds, platformFilter, prefersReducedMotion]);
 
   // Build Knowledge Concept Graph Nodes & Edges
   const conceptGraph = useMemo(() => {
@@ -419,7 +451,7 @@ export function GraphExplorer({
           id: `edge-${concept.id}-${plat}`,
           source: concept.id,
           target: platNodeId,
-          animated: true,
+          animated: !prefersReducedMotion,
           style: { stroke: platMeta.color, strokeWidth: 2 },
           markerEnd: { type: MarkerType.ArrowClosed, color: platMeta.color },
         });
@@ -427,7 +459,7 @@ export function GraphExplorer({
     });
 
     return { nodes, edges };
-  }, [knowledgeGraph, platformFilter]);
+  }, [knowledgeGraph, platformFilter, prefersReducedMotion]);
 
   const activeGraph = graphMode === "airline" ? airlineGraph : conceptGraph;
 
@@ -436,10 +468,39 @@ export function GraphExplorer({
   >(activeGraph.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(activeGraph.edges);
 
+  const prevGraphModeRef = useRef<"airline" | "knowledge">(graphMode);
+  const lastFittedModeRef = useRef<"airline" | "knowledge" | null>(null);
+
   useEffect(() => {
-    setNodes(activeGraph.nodes);
+    const modeChanged = prevGraphModeRef.current !== graphMode;
+    prevGraphModeRef.current = graphMode;
+
+    setNodes((prevNodes) => {
+      if (modeChanged) {
+        return activeGraph.nodes;
+      }
+      const prevPositions = new Map(prevNodes.map((n) => [n.id, n.position]));
+      return activeGraph.nodes.map((node) => ({
+        ...node,
+        position: prevPositions.get(node.id) ?? node.position,
+      }));
+    });
     setEdges(activeGraph.edges);
-  }, [activeGraph, setNodes, setEdges]);
+  }, [activeGraph, graphMode, setNodes, setEdges]);
+
+  useEffect(() => {
+    if (!rfInstance || lastFittedModeRef.current === graphMode) return;
+    const isInitialFit = lastFittedModeRef.current === null;
+    lastFittedModeRef.current = graphMode;
+
+    const rafId = window.requestAnimationFrame(() => {
+      rfInstance.fitView({
+        padding: 0.14,
+        duration: isInitialFit || prefersReducedMotion ? 0 : 350,
+      });
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [graphMode, rfInstance, prefersReducedMotion]);
 
   // Inspector data resolver
   const inspectedItem = useMemo(() => {
@@ -572,6 +633,7 @@ export function GraphExplorer({
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onNodeClick={(_, node) => setSelectedNodeId(node.id)}
+            onInit={setRfInstance}
             fitView
             fitViewOptions={{ padding: 0.14 }}
             minZoom={0.35}
@@ -691,8 +753,20 @@ export function GraphExplorer({
                     </div>
                     <div className="rounded-xl border border-slate-800 bg-cockpit-950/70 p-2.5">
                       <div className="text-slate-400">MEL Penalty</div>
-                      <div className="mt-0.5 font-mono font-semibold text-rose-300">
-                        +{inspectedItem.record.mel_turnaround_penalty_mins} mins
+                      <div
+                        className={`mt-0.5 font-mono font-semibold ${
+                          inspectedItem.record.mel_turnaround_penalty_mins > 0
+                            ? simulation.includeMelPenalty
+                              ? "text-rose-300"
+                              : "text-slate-400 line-through"
+                            : "text-emerald-300"
+                        }`}
+                      >
+                        {inspectedItem.record.mel_turnaround_penalty_mins > 0
+                          ? `+${inspectedItem.record.mel_turnaround_penalty_mins} mins${
+                              simulation.includeMelPenalty ? "" : " (Off)"
+                            }`
+                          : "None (0m)"}
                       </div>
                     </div>
                   </div>
@@ -1006,14 +1080,16 @@ export function GraphExplorer({
 
               <div className="flex items-center justify-between border-t border-slate-800 pt-3 text-[11px] text-slate-400">
                 <span>Updated {inspectedItem.concept.last_updated}</span>
-                <a
-                  href={inspectedItem.concept.source_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300"
-                >
-                  Docs <ExternalLink className="h-3 w-3" />
-                </a>
+                {isSafeHttpUrl(inspectedItem.concept.source_url) && (
+                  <a
+                    href={inspectedItem.concept.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300"
+                  >
+                    Docs <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
               </div>
             </div>
           )}

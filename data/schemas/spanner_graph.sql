@@ -8,9 +8,9 @@ CREATE TABLE Aircraft (
   tail_number              STRING(16) NOT NULL,
   fleet_type               STRING(64) NOT NULL,
   icao_code                STRING(8)  NOT NULL,
-  mel_status               STRING(256),
-  mel_turnaround_penalty   INT64      NOT NULL DEFAULT (0),
-  base_min_turnaround_mins INT64      NOT NULL,
+  mel_status                  STRING(256),
+  mel_turnaround_penalty_mins INT64      NOT NULL DEFAULT (0),
+  base_min_turnaround_mins    INT64      NOT NULL,
   maintenance_due_hrs      FLOAT64    NOT NULL,
   home_hub                 STRING(8)  NOT NULL
 ) PRIMARY KEY (tail_number);

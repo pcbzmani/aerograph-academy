@@ -7,10 +7,10 @@ Fetches official release notes / RSS feeds for:
   2. Databricks Genie Ontology / Unity Catalog Pages
   3. Microsoft Fabric IQ (Ontology & Graph / Real-Time Intelligence)
 
-Extracts ontology & graph capabilities using an LLM API (Gemini or OpenAI)
+Extracts ontology & graph capabilities using an LLM API (Gemini)
 with a deterministic offline/fallback extractor, maps every update to an
 Airline Hub Turnaround & Disruption Cascade example, validates against
-/data/knowledge_graph.json, and writes deduplicated updates.
+/data/knowledge_graph.json, and writes deduplicated updates atomically.
 
 Usage:
   python scripts/auto_ingest.py --dry-run
@@ -22,11 +22,14 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import email.utils
 import hashlib
+import html
 import json
 import os
 import re
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -35,6 +38,12 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 KNOWLEDGE_GRAPH_PATH = REPO_ROOT / "data" / "knowledge_graph.json"
+
+DEFAULT_GEMINI_MODELS: tuple[str, ...] = (
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+)
 
 FEEDS: list[dict[str, str]] = [
     {
@@ -126,8 +135,46 @@ CONCEPT_MAPPING_RULES: list[tuple[tuple[str, ...], str, str]] = [
 
 
 def strip_html(text: str) -> str:
-    cleaned = re.sub(r"<[^>]+>", " ", text)
-    return re.sub(r"\s+", " ", cleaned).strip()
+    """Strip HTML tags, decode HTML entities, and normalize whitespace."""
+    without_tags = re.sub(r"<[^>]+>", " ", text)
+    unescaped = html.unescape(without_tags)
+    return re.sub(r"\s+", " ", unescaped).strip()
+
+
+def truncate_text(text: str, max_len: int) -> str:
+    """Truncate text cleanly on a word boundary and append an ellipsis."""
+    normalized = re.sub(r"\s+", " ", text).strip()
+    if len(normalized) <= max_len:
+        return normalized
+    if max_len <= 1:
+        return normalized[:max_len]
+    cutoff = normalized[: max_len - 1]
+    last_space = cutoff.rfind(" ")
+    if last_space > max_len // 2:
+        cutoff = cutoff[:last_space]
+    cutoff = cutoff.rstrip(" ,;:-–—")
+    return f"{cutoff}…"
+
+
+def parse_published_date(raw_date: str | None) -> str:
+    """Parse RFC-2822 RSS pubDate or ISO-8601 date strings into YYYY-MM-DD (UTC)."""
+    fallback = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    if not raw_date:
+        return fallback
+    cleaned = raw_date.strip()
+    try:
+        parsed = email.utils.parsedate_to_datetime(cleaned)
+        if parsed is not None:
+            if parsed.tzinfo is not None:
+                parsed = parsed.astimezone(dt.timezone.utc)
+            return parsed.strftime("%Y-%m-%d")
+    except (TypeError, ValueError, IndexError):
+        pass
+
+    match = re.search(r"(\d{4}-\d{2}-\d{2})", cleaned)
+    if match:
+        return match.group(1)
+    return fallback
 
 
 def fetch_feed_items(feed: dict[str, str], timeout: int = 10) -> list[dict[str, str]]:
@@ -158,8 +205,11 @@ def fetch_feed_items(feed: dict[str, str], timeout: int = 10) -> list[dict[str, 
                 items.append(
                     {
                         "platform": feed["platform"],
-                        "title": clean_t[:140],
-                        "summary": f"Detected ontology/graph capability update in {feed['name']}: {clean_t}.",
+                        "title": truncate_text(clean_t, 140),
+                        "summary": truncate_text(
+                            f"Detected ontology/graph capability update in {feed['name']}: {clean_t}.",
+                            320,
+                        ),
                         "source_url": feed["url"],
                         "published": today,
                     }
@@ -193,22 +243,18 @@ def fetch_feed_items(feed: dict[str, str], timeout: int = 10) -> list[dict[str, 
 
         # Google Cloud release feeds often use the date as <title>; enrich title from summary snippet
         if re.match(r"^[A-Z][a-z]+ \d{1,2}, \d{4}$", title) and summary:
-            headline = summary.split(".")[0][:110].strip()
+            headline = truncate_text(summary.split(".")[0], 110)
             title = f"{feed['platform'].title()} Update ({title}): {headline}"
 
-        date_str = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
-        if date_el is not None and date_el.text:
-            m = re.search(r"(\d{4}-\d{2}-\d{2})", date_el.text)
-            if m:
-                date_str = m.group(1)
+        date_str = parse_published_date(date_el.text if date_el is not None else None)
 
         combined = f"{title} {summary}".lower()
         if title and any(kw in combined for kw in RELEVANT_KEYWORDS):
             items.append(
                 {
                     "platform": feed["platform"],
-                    "title": title[:140],
-                    "summary": (summary or title)[:320],
+                    "title": truncate_text(title, 140),
+                    "summary": truncate_text(summary or title, 320),
                     "source_url": link,
                     "published": date_str,
                 }
@@ -217,9 +263,20 @@ def fetch_feed_items(feed: dict[str, str], timeout: int = 10) -> list[dict[str, 
     return items
 
 
+def _candidate_gemini_models() -> list[str]:
+    env_model = os.environ.get("GEMINI_MODEL", "").strip()
+    models: list[str] = []
+    if env_model:
+        models.append(env_model)
+    for model in DEFAULT_GEMINI_MODELS:
+        if model not in models:
+            models.append(model)
+    return models
+
+
 def enrich_with_gemini_llm(item: dict[str, str], valid_concept_ids: list[str]) -> dict[str, str] | None:
     """Optional Gemini API enrichment when GEMINI_API_KEY is set."""
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
 
@@ -232,10 +289,6 @@ def enrich_with_gemini_llm(item: dict[str, str], valid_concept_ids: list[str]) -
         "(e.g., A350 tail A7-ALA delayed 145 mins, FDP crew legality, MCT passenger misconnects, or widebody gate conflicts)."
     )
 
-    endpoint = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.0-flash:generateContent?key={api_key}"
-    )
     payload = json.dumps(
         {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -243,29 +296,69 @@ def enrich_with_gemini_llm(item: dict[str, str], valid_concept_ids: list[str]) -
         }
     ).encode("utf-8")
 
-    req = urllib.request.Request(
-        endpoint,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        text = body["candidates"][0]["content"]["parts"][0]["text"]
-        parsed = json.loads(text)
-        if parsed.get("concept_id") not in valid_concept_ids:
-            parsed["concept_id"] = valid_concept_ids[0]
-        return {
-            "title": str(parsed.get("title", item["title"]))[:140],
-            "summary": str(parsed.get("summary", item["summary"]))[:340],
-            "concept_id": str(parsed["concept_id"]),
-            "airline_example": str(parsed["airline_example"])[:360],
-            "ingested_by": "auto_ingest_gemini",
-        }
-    except Exception as exc:
-        print(f"[WARN] Gemini enrichment failed, falling back to deterministic mapper: {exc}")
-        return None
+    fallback_mapped = map_item_deterministic(item, valid_concept_ids)
+
+    for model_name in _candidate_gemini_models():
+        endpoint = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_name}:generateContent"
+        )
+        req = urllib.request.Request(
+            endpoint,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            text = body["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(text)
+            if not isinstance(parsed, dict):
+                raise ValueError("Gemini response JSON root is not an object.")
+
+            concept_id = parsed.get("concept_id")
+            if concept_id not in valid_concept_ids:
+                concept_id = fallback_mapped["concept_id"]
+
+            raw_airline_example = parsed.get("airline_example")
+            airline_example = (
+                str(raw_airline_example).strip()
+                if isinstance(raw_airline_example, str) and raw_airline_example.strip()
+                else fallback_mapped["airline_example"]
+            )
+
+            raw_title = parsed.get("title")
+            title = (
+                str(raw_title).strip()
+                if isinstance(raw_title, str) and raw_title.strip()
+                else item["title"]
+            )
+
+            raw_summary = parsed.get("summary")
+            summary = (
+                str(raw_summary).strip()
+                if isinstance(raw_summary, str) and raw_summary.strip()
+                else item["summary"]
+            )
+
+            return {
+                "title": truncate_text(title, 140),
+                "summary": truncate_text(summary, 340),
+                "concept_id": str(concept_id),
+                "airline_example": truncate_text(airline_example, 360),
+                "ingested_by": "auto_ingest_gemini",
+            }
+        except Exception as exc:
+            print(
+                f"[WARN] Gemini model '{model_name}' failed ({type(exc).__name__}); trying next fallback."
+            )
+
+    print("[WARN] All Gemini models failed, falling back to deterministic mapper.")
+    return None
 
 
 def map_item_deterministic(item: dict[str, str], valid_concept_ids: list[str]) -> dict[str, str]:
@@ -295,6 +388,33 @@ def map_item_deterministic(item: dict[str, str], valid_concept_ids: list[str]) -
 def make_entry_id(platform: str, published: str, title: str) -> str:
     digest = hashlib.sha256(f"{platform}:{title.lower()}".encode("utf-8")).hexdigest()[:8]
     return f"chg-{published}-{platform}-{digest}"
+
+
+def atomic_write_json(target_path: Path, payload: dict[str, Any]) -> None:
+    """Atomically write JSON via temporary file in the same directory + os.replace."""
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=target_path.parent,
+            prefix=f".{target_path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tmp_fh:
+            tmp_path = Path(tmp_fh.name)
+            json.dump(payload, tmp_fh, indent=2, ensure_ascii=False)
+            tmp_fh.write("\n")
+            tmp_fh.flush()
+            os.fsync(tmp_fh.fileno())
+        os.replace(tmp_path, target_path)
+    except Exception:
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+        raise
 
 
 def validate_knowledge_graph(data: dict[str, Any]) -> list[str]:
@@ -429,11 +549,14 @@ def main() -> int:
         existing_ids.add(entry_id)
         existing_titles.add(entry["title"].strip().lower())
 
-    # Simulate merged payload and validate strictly before touching disk
+    # Simulate merged payload, sort changelog by date descending, and validate strictly before touching disk
+    merged_changelog = new_entries + list(kg_data["changelog"])
+    merged_changelog.sort(key=lambda entry_item: str(entry_item.get("date", "")), reverse=True)
+
     merged_kg = {
         **kg_data,
         "last_ingested_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "changelog": new_entries + kg_data["changelog"],
+        "changelog": merged_changelog,
     }
     merged_errors = validate_knowledge_graph(merged_kg)
     if merged_errors:
@@ -452,10 +575,8 @@ def main() -> int:
         return 0
 
     if new_entries:
-        with KNOWLEDGE_GRAPH_PATH.open("w", encoding="utf-8") as fh:
-            json.dump(merged_kg, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
-        print(f"[WRITE] Updated {KNOWLEDGE_GRAPH_PATH} with {len(new_entries)} new entry(ies).")
+        atomic_write_json(KNOWLEDGE_GRAPH_PATH, merged_kg)
+        print(f"[WRITE] Atomically updated {KNOWLEDGE_GRAPH_PATH} with {len(new_entries)} new entry(ies).")
     else:
         print("[INFO] Knowledge graph is already up to date (0 new entries).")
 

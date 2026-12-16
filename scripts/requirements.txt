@@ -1,3 +1,3 @@
-requests>=2.32.0
-feedparser>=6.0.11
-pyyaml>=6.0.2
+# scripts/auto_ingest.py uses Python 3.12 standard library modules only
+# (urllib, xml.etree.ElementTree, email.utils, html, json, tempfile, hashlib).
+# Zero external third-party runtime dependencies are required.
