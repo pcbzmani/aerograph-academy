@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_ingested_at": "2026-12-15T21:27:16Z",
+  "last_ingested_at": "2026-12-16T13:20:30Z",
   "concepts": [
     {
       "id": "concept-property-graphs",
@@ -212,6 +212,17 @@
     }
   ],
   "changelog": [
+    {
+      "id": "chg-2026-12-15-spanner-7a364db8",
+      "date": "2026-12-15",
+      "platform": "spanner",
+      "title": "Spanner Update (December 15, 2026): Feature Spanner Graph algorithms are generally available ( GA )",
+      "summary": "Feature Spanner Graph algorithms are generally available ( GA ). You can invoke built-in graph algorithms in Spanner Graph queries for use cases such as fraud detection, entity resolution, and recommendations. You can save algorithm output to Cloud Storage or Spanner.",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
+      "source_url": "https://docs.cloud.google.com/spanner/docs/release-notes#December_15_2026",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
     {
       "id": "chg-2026-12-15-fabric-2f2eac94",
       "date": "2026-12-15",
