@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_ingested_at": "2026-12-16T13:20:30Z",
+  "last_ingested_at": "2026-12-17T08:15:39Z",
   "concepts": [
     {
       "id": "concept-property-graphs",
@@ -212,6 +212,28 @@
     }
   ],
   "changelog": [
+    {
+      "id": "chg-2026-12-16-fabric-5ed71eb2",
+      "date": "2026-12-16",
+      "platform": "fabric",
+      "title": "Why semantic model AI readiness comes first in conversational analytics",
+      "summary": "When I ask business users what they want from AI in Power BI, the answer is usually some version of, “Let me ask a question and get the right number.” To give that answer, Copilot has to resolve choices that a report author normally makes once at design time: which measure defines revenue, which calendar defines…",
+      "concept_id": "concept-semantic-layers",
+      "airline_example": "Guarantees OCC analysts and Genie agents calculate identical Effective MCT Margin and IATA-93 reactionary delay splits across all DOH hub departures.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Why-semantic-model-AI-readiness-comes-first-in-conversational/ba-p/5462340",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
+    {
+      "id": "chg-2026-12-16-fabric-407ac325",
+      "date": "2026-12-16",
+      "platform": "fabric",
+      "title": "Use Google BigQuery data with Power BI through Microsoft Fabric Mirroring",
+      "summary": "A warehouse decision should not have to become a reporting decision. If your team has invested in BigQuery to prepare and manage its data, adopting Power BI should not mean rebuilding that warehouse in another platform—or maintaining a separate copy workflow simply to connect the two. Mirroring for Google BigQuery…",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Use-Google-BigQuery-data-with-Power-BI-through-Microsoft-Fabric/ba-p/5449302",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
     {
       "id": "chg-2026-12-15-spanner-7a364db8",
       "date": "2026-12-15",
