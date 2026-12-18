@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_ingested_at": "2026-12-17T08:15:39Z",
+  "last_ingested_at": "2026-12-18T07:55:47Z",
   "concepts": [
     {
       "id": "concept-property-graphs",
@@ -212,6 +212,28 @@
     }
   ],
   "changelog": [
+    {
+      "id": "chg-2026-12-17-fabric-4a95edcf",
+      "date": "2026-12-17",
+      "platform": "fabric",
+      "title": "From data silos to OneLake: Wallenius Wilhelmsen's journey from Databricks and Synapse to Microsoft Fabric",
+      "summary": "Co-authors Wallenius Wilhelmsen: Jon Terje Tjønn (Lead Data Architect), Shuang Wu (Data Engineering Lead), Prateek Vadodaria (Data Governance Lead) Microsoft: Anu Venkataraman (Senior Program Manager), Christian Farestveit (Senior Cloud Solution Architect) When the challenge isn't data volume, but data complexity…",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/From-data-silos-to-OneLake-Wallenius-Wilhelmsen-s-journey-from/ba-p/5468365",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
+    {
+      "id": "chg-2026-12-17-fabric-13df4fcf",
+      "date": "2026-12-17",
+      "platform": "fabric",
+      "title": "Plan your Fabric governance architecture with policies (Preview)",
+      "summary": "Microsoft Fabric brings data teams and business users together on one platform. As teams adopt its capabilities, administrators need to decide which features and workloads should be available, who can use them, and where. Fabric policies help put those governance decisions into practice. Use the policies preview to…",
+      "concept_id": "concept-property-graphs",
+      "airline_example": "Strengthens the DOH Hub Turnaround property graph linking Aircraft A7-ALA, FlightLeg QR004/QR832, CrewMember FDP margins, and connecting PNRs.",
+      "source_url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Plan-your-Fabric-governance-architecture-with-policies-Preview/ba-p/5467448",
+      "ingested_by": "auto_ingest_offline_mapper"
+    },
     {
       "id": "chg-2026-12-16-fabric-5ed71eb2",
       "date": "2026-12-16",
